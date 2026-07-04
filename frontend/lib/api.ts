@@ -117,10 +117,10 @@ export function generatePasscode(): string {
 
 export async function uploadShare(
   files: File[],
-  opts: { expiresIn: number; oneTime: boolean },
+  opts: { expiresIn: number; oneTime: boolean; passcode?: string },
   onProgress: (fileIndex: number, fraction: number) => void,
 ): Promise<ShareResult> {
-  const passcode = generatePasscode()
+  const passcode = opts.passcode?.trim() || generatePasscode()
 
   const initResp = await apiFetch('/api/shares/init', {
     method: 'POST',
@@ -163,9 +163,9 @@ export async function uploadShare(
 
 export async function createTextShare(
   content: string,
-  opts: { expiresIn: number; oneTime: boolean },
+  opts: { expiresIn: number; oneTime: boolean; passcode?: string },
 ): Promise<ShareResult> {
-  const passcode = generatePasscode()
+  const passcode = opts.passcode?.trim() || generatePasscode()
 
   const resp = await apiFetch('/api/shares/text', {
     method: 'POST',
@@ -188,7 +188,7 @@ export async function createTextShare(
 }
 
 export async function lookupShareByPasscode(code: string): Promise<PasscodeLookupResult> {
-  const resp = await apiFetch(`/api/shares/by-passcode/${encodeURIComponent(code.trim().toUpperCase())}`)
+  const resp = await apiFetch(`/api/shares/by-passcode/${encodeURIComponent(code.trim())}`)
   return resp.json()
 }
 
@@ -229,6 +229,43 @@ export async function deleteShare(shareId: string, deleteToken: string): Promise
   await apiFetch(`/api/shares/${shareId}`, {
     method: 'DELETE',
     headers: { 'X-Delete-Token': deleteToken },
+  })
+}
+
+// ── donations ("buy me a coffee") ──────────────────────────────────────────────
+
+export interface DonationOrder {
+  order_id: string
+  amount: number // paise
+  key: string
+}
+
+export interface RazorpayHandlerResponse {
+  razorpay_order_id: string
+  razorpay_payment_id: string
+  razorpay_signature: string
+}
+
+export async function createDonationOrder(
+  amount: number,
+  name?: string,
+  message?: string,
+): Promise<DonationOrder> {
+  const resp = await apiFetch('/api/donations/order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount, name, message }),
+  })
+  return resp.json()
+}
+
+export async function verifyDonation(
+  payload: RazorpayHandlerResponse,
+): Promise<void> {
+  await apiFetch('/api/donations/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
   })
 }
 

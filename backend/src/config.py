@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     rate_limit_confirm: str = "20/hour"
     rate_limit_read: str = "30/minute"
     rate_limit_delete: str = "10/hour"
+    rate_limit_donation: str = "10/hour"
+
+    # Razorpay (donations / "buy me a coffee")
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
 
     # DB
     database_url: str = ""  # e.g. postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require

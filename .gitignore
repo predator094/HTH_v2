@@ -1,14 +1,17 @@
 # Environment
 .env
 *.env
+!.env.example
 
 # Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 dist/
 build/
 
@@ -18,10 +21,26 @@ build/
 *.db-wal
 data/
 
-# Node / Next.js
-frontend/node_modules/
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
 frontend/.next/
 frontend/out/
+frontend/tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Browser extension
+extension/dist/
+extension/node_modules/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
 
 # OS
 .DS_Store

@@ -8,3 +8,4 @@ slowapi==0.1.9
 pydantic-settings==2.6.1
 python-multipart==0.0.12
 nanoid==2.0.0
+razorpay==2.0.1

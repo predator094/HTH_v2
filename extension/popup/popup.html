@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Myobu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="logo-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M4 14c3-1 5-1 8 0M20 14c-3-1-5-1-8 0" stroke="#fdf8ee" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="6.5" cy="11.5" r="1.4" fill="#fdf8ee"/>
+        <circle cx="17.5" cy="11.5" r="1.4" fill="#fdf8ee"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">Myobu</div>
+      <div class="logo-sub">portable context</div>
+    </div>
+  </header>
+
+  <!-- Tab bar -->
+  <div class="tabs">
+    <button class="tab active" data-tab="export">Export</button>
+    <button class="tab" data-tab="import">Import</button>
+  </div>
+
+  <!-- Export panel -->
+  <div id="panel-export" class="panel">
+    <p class="hint">Myobu will package this conversation and give you a code to continue it anywhere.</p>
+
+    <div class="field-row">
+      <label class="field-label">Expires in</label>
+      <select id="expiry">
+        <option value="3600">1 hour</option>
+        <option value="86400" selected>24 hours</option>
+        <option value="604800">7 days</option>
+      </select>
+    </div>
+
+    <div class="field-row checkbox-row">
+      <input type="checkbox" id="one-time" />
+      <label for="one-time">Burn after one import</label>
+    </div>
+
+    <button id="btn-export" class="btn btn-primary">
+      Export conversation
+    </button>
+
+    <!-- Result -->
+    <div id="export-result" class="result hidden">
+      <div class="result-label">Share code</div>
+      <div class="code-display" id="share-code">——</div>
+      <button id="btn-copy" class="btn btn-secondary">Copy code</button>
+      <p class="result-hint">Give this code to anyone — or use it yourself to continue on another platform.</p>
+    </div>
+
+    <div id="export-error" class="error hidden"></div>
+  </div>
+
+  <!-- Import panel -->
+  <div id="panel-import" class="panel hidden">
+    <p class="hint">Enter a share code and Myobu will load the conversation into this page's input.</p>
+
+    <input
+      id="import-code"
+      class="code-input"
+      type="text"
+      placeholder="AB3K7Z"
+      maxlength="6"
+      autocomplete="off"
+      spellcheck="false"
+    />
+
+    <button id="btn-import" class="btn btn-primary">
+      Load conversation
+    </button>
+
+    <div id="import-error" class="error hidden"></div>
+    <div id="import-success" class="success hidden">
+      Conversation loaded into the input. Review it and press Enter to continue.
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

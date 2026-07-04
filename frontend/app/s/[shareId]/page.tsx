@@ -135,7 +135,7 @@ export default function RetrievePage({ params }: { params: Promise<{ shareId: st
             </svg>
           </div>
           <div>
-            <div style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'19px',letterSpacing:'.3px',lineHeight:1,color:'#4a4133'}}>H2H</div>
+            <div style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'19px',letterSpacing:'.3px',lineHeight:1,color:'#4a4133'}}>Myobu</div>
             <div style={{fontSize:'11.5px',letterSpacing:'1.2px',textTransform:'uppercase',color:'#8a7d66',marginTop:'2px'}}>hand to hand</div>
           </div>
         </a>
@@ -158,7 +158,7 @@ export default function RetrievePage({ params }: { params: Promise<{ shareId: st
         <div style={{padding:'48px 30px',textAlign:'center'}}>
           <div style={{width:'32px',height:'32px',borderRadius:'50%',border:'3px solid rgba(122,139,90,.3)',borderTopColor:'#7a8b5a',animation:'spin 0.8s linear infinite',margin:'0 auto 16px'}}/>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-          <p style={{fontFamily:"'Fredoka',sans-serif",fontSize:'16px',color:'#8a7d66'}}>Kit is fetching your delivery…</p>
+          <p style={{fontFamily:"'Fredoka',sans-serif",fontSize:'16px',color:'#8a7d66'}}>Myobu is fetching your delivery…</p>
         </div>
       </Shell>
     )
@@ -169,7 +169,7 @@ export default function RetrievePage({ params }: { params: Promise<{ shareId: st
       <Shell>
         <div style={{padding:'36px 30px',textAlign:'center'}}>
           <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'23px',margin:'0 0 8px',color:'#4a4133'}}>The trail&apos;s gone cold.</h1>
-          <p style={{margin:'0 auto 22px',maxWidth:'300px',fontSize:'14.5px',color:'#8a7d66',lineHeight:1.55}}>Kit looked everywhere, but this delivery has already faded — or was never here.</p>
+          <p style={{margin:'0 auto 22px',maxWidth:'300px',fontSize:'14.5px',color:'#8a7d66',lineHeight:1.55}}>Myobu looked everywhere, but this delivery has already faded — or was never here.</p>
           <a href="/" style={S({display:'inline-block',border:'none',cursor:'pointer',fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'15px',color:'#fff',background:'linear-gradient(150deg,#d98f54,#b96f4c)',borderRadius:'14px',padding:'13px 26px',boxShadow:'0 8px 18px -6px rgba(185,111,76,.5)',textDecoration:'none'})}>
             Send something new
           </a>
@@ -198,7 +198,7 @@ export default function RetrievePage({ params }: { params: Promise<{ shareId: st
             <span style={{fontSize:'12.5px',color:'#8a7d66',fontWeight:600,letterSpacing:'.3px'}}>Locked delivery</span>
           </div>
           <div style={{padding:'30px'}}>
-            <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'23px',margin:'0 0 4px',color:'#4a4133'}}>Kit&apos;s holding it close.</h1>
+            <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'23px',margin:'0 0 4px',color:'#4a4133'}}>Myobu&apos;s holding it close.</h1>
             <p style={{margin:'0 0 20px',fontSize:'14px',color:'#8a7d66',lineHeight:1.5}}>This delivery is locked. What&apos;s the passcode?</p>
             <input
               value={passInput}
@@ -243,7 +243,7 @@ export default function RetrievePage({ params }: { params: Promise<{ shareId: st
         </div>
 
         <div style={{padding:'28px 30px 30px'}}>
-          <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'24px',margin:'0 0 4px',color:'#4a4133'}}>Kit brought you something.</h1>
+          <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'24px',margin:'0 0 4px',color:'#4a4133'}}>Myobu brought you something.</h1>
           <p style={{margin:'0 0 18px',fontSize:'14px',color:'#8a7d66',lineHeight:1.5}}>
             {meta.type === 'files' ? "It carried these the whole way over. Take them when you're ready." : "A note, delivered. It's yours to keep."}
           </p>

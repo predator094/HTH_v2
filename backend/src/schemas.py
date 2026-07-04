@@ -97,3 +97,23 @@ class TextContentResponse(BaseModel):
 class LookupByPasscodeResponse(BaseModel):
     share_id: str
     share_url: str
+
+
+# ── donations ("buy me a coffee") ──────────────────────────────────────────────
+
+class DonationRequest(BaseModel):
+    amount: int  # rupees — validated server-side against the tier whitelist
+    name: Optional[str] = Field(default=None, max_length=80)
+    message: Optional[str] = Field(default=None, max_length=280)
+
+
+class DonationOrderResponse(BaseModel):
+    order_id: str
+    amount: int  # paise, for the Razorpay checkout
+    key: str     # Razorpay key id, safe to expose to the client
+
+
+class DonationVerifyRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str

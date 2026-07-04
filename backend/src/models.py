@@ -61,3 +61,16 @@ class UploadLog(Base):
     ip = Column(Text, nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     bytes = Column(Integer, nullable=False)
+
+
+class Donation(Base):
+    __tablename__ = "donations"
+
+    id = Column(Text, primary_key=True)                              # uuid4 str
+    order_id = Column(Text, nullable=False, unique=True, index=True)  # Razorpay order id
+    payment_id = Column(Text, nullable=True)                          # set once paid
+    amount = Column(Integer, nullable=False)                          # paise
+    name = Column(Text, nullable=True)         # optional, for a future supporters wall
+    message = Column(Text, nullable=True)
+    status = Column(Text, nullable=False, default="created")          # 'created' | 'paid'
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

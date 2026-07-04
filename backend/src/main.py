@@ -11,6 +11,7 @@ from .db import engine
 from .models import Base
 from .rate_limit import limiter
 from .routes import health
+from .routes.donations import router as donations_router, webhook_router as razorpay_webhook_router
 from .routes.shares import router as shares_router
 
 # Create all tables (idempotent — skips existing tables)
@@ -43,4 +44,6 @@ app.add_middleware(
 )
 
 app.include_router(shares_router)
+app.include_router(donations_router)
+app.include_router(razorpay_webhook_router)
 app.include_router(health.router)

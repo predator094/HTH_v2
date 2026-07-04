@@ -8,6 +8,7 @@ import {
   ApiError, formatBytes,
   type ShareResult, type ShareMeta, type FileMetaOut,
 } from '@/lib/api'
+import CoffeeWidget from '@/components/CoffeeWidget'
 
 // ── types ─────────────────────────────────────────────────────────────────────
 type View    = 'upload' | 'success' | 'received'
@@ -37,13 +38,13 @@ const THEMES: Record<Theme, Record<string, string>> = {
 }
 const EXPIRY: Record<Expiry, number> = { '1h': 3600, '1d': 86400, '7d': 604800 }
 const CAPTIONS: Record<Mascot, string> = {
-  idle:'Kit watches you · give it a pet', ready:'Kit perks up — ready!',
-  carrying:'Kit is running it over', success:'Delivered with a little hop',
-  arrived:'Kit arrived, guarding the bundle', questioning:'Kit tilts its head…',
+  idle:'Myobu watches you · give it a pet', ready:'Myobu perks up — ready!',
+  carrying:'Myobu is running it over', success:'Delivered with a little hop',
+  arrived:'Myobu arrived, guarding the bundle', questioning:'Myobu tilts its head…',
   wrong:'a gentle no', handoff:'handing it over',
-  sad:"Kit searches, but it's gone", sleepy:'Kit dozes off… zzz',
-  eating:'Kit found a little berry', stretch:'Kit has a big stretch',
-  lookaround:'Kit looks around the valley',
+  sad:"Myobu searches, but it's gone", sleepy:'Myobu dozes off… zzz',
+  eating:'Myobu found a little berry', stretch:'Myobu has a big stretch',
+  lookaround:'Myobu looks around the valley',
 }
 
 // ── component ─────────────────────────────────────────────────────────────────
@@ -53,10 +54,12 @@ export default function HomePage() {
   const [tab,         setTab]         = useState<Tab>('files')
   const [mascot,      setMascot]      = useState<Mascot>('idle')
   const [theme,       setTheme]       = useState<Theme>('day')
-  const [spirit,      setSpirit]      = useState(false)
+  const [spirit,      _setSpirit]     = useState(false)
   const [files,       setFiles]       = useState<FI[]>([])
   const [text,        setText]        = useState('')
   const [expiry,      setExpiry]      = useState<Expiry>('1d')
+  const [usePassphrase, setUsePassphrase] = useState(false)
+  const [passphrase,  setPassphrase]  = useState('')
   const [sending,     setSending]     = useState(false)
   const [pct,         setPct]         = useState(0)
   const [drag,        setDrag]        = useState(false)
@@ -300,14 +303,15 @@ export default function HomePage() {
     setError(''); setSending(true); setPct(0); setMascot('carrying')
     try {
       let r: ShareResult
+      const customPass = usePassphrase && passphrase.trim() ? passphrase.trim() : undefined
       if (tab==='files') {
         r = await uploadShare(
           files.map(f => f.file),
-          { expiresIn: EXPIRY[expiry], oneTime: false },
+          { expiresIn: EXPIRY[expiry], oneTime: false, passcode: customPass },
           (_i, frac) => setPct(Math.round(frac*100))
         )
       } else {
-        r = await createTextShare(text, { expiresIn: EXPIRY[expiry], oneTime: false })
+        r = await createTextShare(text, { expiresIn: EXPIRY[expiry], oneTime: false, passcode: customPass })
       }
       setResult(r); setSending(false); setView('success'); setMascot('success')
       setTimeout(() => { if (mascotRef.current==='success') setMascot('idle') }, 2600)
@@ -326,6 +330,7 @@ export default function HomePage() {
 
   const reset = () => {
     setView('upload'); setMode('send'); setTab('files'); setFiles([]); setText(''); setExpiry('1d')
+    setUsePassphrase(false); setPassphrase('')
     setSending(false); setPct(0); setResult(null); setError(''); setMascot('idle')
     setEntryCode(''); setEntryErr(''); setEntryBusy(false)
     setRxMeta(null); setRxContent(null); setRxPasscode(''); setRxShareId('')
@@ -333,8 +338,8 @@ export default function HomePage() {
   }
 
   const doLookup = async () => {
-    const code = entryCode.trim().toUpperCase()
-    if (code.length !== 6) { setEntryErr('Enter your 6-character code.'); return }
+    const code = entryCode.trim()
+    if (!code) { setEntryErr('Enter your code or passphrase.'); return }
     setEntryErr(''); setEntryBusy(true); setMascot('carrying')
     try {
       const { share_id } = await lookupShareByPasscode(code)
@@ -394,16 +399,17 @@ export default function HomePage() {
     if (!token) { setRevokeErr('Enter your recall token.'); return }
     setRevokeErr(''); setRevokeBusy(true); setMascot('carrying')
     try {
-      // resolve share ID — accept full URL (/s/<id>) or bare 6-char passcode
+      // resolve share ID — accept full URL (/s/<id>) or code / passphrase
       let shareId: string
       const linkMatch = ref.match(/\/s\/([^/?#\s]+)/)
       if (linkMatch) {
         shareId = linkMatch[1]
-      } else if (/^[A-Z2-9]{6}$/i.test(ref)) {
-        const result = await lookupShareByPasscode(ref.toUpperCase())
-        shareId = result.share_id
       } else {
-        setRevokeErr('Enter the share link (…/s/abc123) or the 6-character code.')
+        const result = await lookupShareByPasscode(ref)
+        shareId = result.share_id
+      }
+      if (!shareId) {
+        setRevokeErr('Enter the share link (…/s/abc123) or the code / passphrase.')
         setRevokeBusy(false); setMascot('idle'); return
       }
       await deleteShare(shareId, token)
@@ -441,14 +447,6 @@ export default function HomePage() {
   const copyLinkSt  = S({ ...copyBase, background:'rgba(217,143,84,.16)', color:'#b96f4c' })
   const copyTokenSt = S({ ...copyBase, background:'#b96f4c', color:'#fff' })
 
-  const spiritSt = S({ display:'flex', alignItems:'center', gap:'8px',
-    border: spirit ? '1px solid rgba(120,185,235,.55)' : '1px solid var(--line)',
-    background: spirit ? 'linear-gradient(150deg,#7cc3ef,#4a93cf)' : 'var(--parch)',
-    borderRadius:'13px', padding:'8px 14px', cursor:'pointer',
-    fontFamily:"'Fredoka',sans-serif", fontWeight:600, fontSize:'13.5px',
-    color: spirit ? '#fff' : 'var(--ink)',
-    boxShadow:'0 5px 16px -10px rgba(74,65,51,.5)', transition:'background .3s ease,color .3s ease',
-  })
 
   // ── render ────────────────────────────────────────────────────────────────────
   return (
@@ -566,17 +564,11 @@ export default function HomePage() {
             </svg>
           </div>
           <div>
-            <div style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'19px',letterSpacing:'.3px',lineHeight:1,color:'var(--ink)'}}>H2H</div>
+            <div style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'19px',letterSpacing:'.3px',lineHeight:1,color:'var(--ink)'}}>Myobu</div>
             <div style={{fontSize:'11.5px',letterSpacing:'1.2px',textTransform:'uppercase',color:'var(--soft)',marginTop:'2px'}}>hand to hand</div>
           </div>
         </a>
         <div style={{display:'flex',alignItems:'center',gap:'9px'}}>
-          <button onClick={() => setSpirit(s => !s)} title="Reveal Kit's spirit form" style={spiritSt}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2.5l1.9 5.4 5.6.3-4.4 3.5 1.5 5.4L12 19.4 7 17.5l1.5-5.4L4.1 8.6l5.6-.3L12 2.5z" fill={spirit ? '#ffffff' : '#7ea6c4'}/>
-            </svg>
-            <span className="h2h-header-label">{spirit ? 'Spirit form' : 'Reveal spirit'}</span>
-          </button>
           <button onClick={() => setTheme(t => themeSeq[(themeSeq.indexOf(t)+1)%3])} title="Change time of day"
             style={S({display:'flex',alignItems:'center',gap:'8px',border:'1px solid var(--line)',background:'var(--parch)',borderRadius:'13px',padding:'8px 14px',cursor:'pointer',fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'13.5px',color:'var(--ink)',boxShadow:'0 5px 16px -10px rgba(74,65,51,.5)',transition:'background .3s ease'})}>
             <span>{themeIcon}</span>
@@ -738,7 +730,7 @@ export default function HomePage() {
         <div className="h2h-fox-caption" style={{position:'absolute',left:'22px',top:'54px',maxWidth:'188px',fontFamily:"'Fredoka',sans-serif",fontSize:'13.5px',lineHeight:1.35,color:'var(--soft)',letterSpacing:'.2px',pointerEvents:'none',textShadow:'0 1px 2px rgba(253,248,238,.8)'}}>
           {CAPTIONS[mascot]}
         </div>
-        <button onClick={onPet} title="Give Kit a little pet" className="h2h-fox-pet"
+        <button onClick={onPet} title="Give Myobu a little pet" className="h2h-fox-pet"
           style={S({position:'absolute',left:'22px',top:'104px',pointerEvents:'auto',display:'flex',alignItems:'center',gap:'7px',border:'1px solid var(--line)',background:'var(--parch)',borderRadius:'13px',padding:'8px 14px',cursor:'pointer',fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'13px',color:'var(--ink)',boxShadow:'0 6px 18px -10px rgba(74,65,51,.55)'})}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
             <ellipse cx="12" cy="15.5" rx="5"  ry="4"   fill="#d98f54"/>
@@ -747,7 +739,7 @@ export default function HomePage() {
             <ellipse cx="16"  cy="8"   rx="2"  ry="2.7" fill="#c87a45"/>
             <ellipse cx="19.5" cy="12" rx="1.8" ry="2.4" fill="#c87a45"/>
           </svg>
-          Pet Kit
+          Pet Myobu
         </button>
       </div>
 
@@ -796,15 +788,15 @@ export default function HomePage() {
                 {rxTab === 'collect' && (
                   <>
                     <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'23px',margin:'0 0 4px',color:'var(--ink)'}}>Have a code?</h1>
-                    <p style={{margin:'0 0 20px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>Type your 6-character code to collect your delivery — no link needed.</p>
+                    <p style={{margin:'0 0 20px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>Type your code or passphrase to collect your delivery — no link needed.</p>
                     <div style={{display:'flex',gap:'10px',alignItems:'center'}}>
                       <input
                         value={entryCode}
-                        onChange={e => { setEntryCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g,'')); setEntryErr('') }}
+                        onChange={e => { setEntryCode(e.target.value); setEntryErr('') }}
                         onKeyDown={e => e.key==='Enter' && doLookup()}
-                        maxLength={6}
-                        placeholder="ABC123"
-                        style={S({flex:1,border:`1.5px solid ${entryErr?'#c05050':'var(--line)'}`,borderRadius:'14px',background:'rgba(255,255,255,.55)',padding:'12px 16px',fontFamily:"'Fredoka',sans-serif",fontSize:'24px',letterSpacing:'6px',fontWeight:600,color:'var(--ink)',outline:'none',textTransform:'uppercase',textAlign:'center',boxSizing:'border-box'})}
+                        maxLength={100}
+                        placeholder="Code or passphrase"
+                        style={S({flex:1,border:`1.5px solid ${entryErr?'#c05050':'var(--line)'}`,borderRadius:'14px',background:'rgba(255,255,255,.55)',padding:'12px 16px',fontFamily:"'Fredoka',sans-serif",fontSize:'18px',letterSpacing:'2px',fontWeight:600,color:'var(--ink)',outline:'none',textAlign:'center',boxSizing:'border-box'})}
                       />
                       <button
                         onClick={doLookup}
@@ -821,7 +813,7 @@ export default function HomePage() {
                 {rxTab === 'revoke' && (
                   <>
                     <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'23px',margin:'0 0 4px',color:'var(--ink)'}}>Cancel a delivery</h1>
-                    <p style={{margin:'0 0 20px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>Enter the share link or 6-character code, plus your recall token, to cancel the delivery.</p>
+                    <p style={{margin:'0 0 20px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>Enter the share link, code, or passphrase — plus your recall token — to cancel the delivery.</p>
 
                     {revokeOk ? (
                       <div style={{textAlign:'center',padding:'28px 16px',borderRadius:'16px',background:'rgba(122,139,90,.12)',border:'1.5px solid rgba(122,139,90,.3)'}}>
@@ -842,7 +834,7 @@ export default function HomePage() {
                             value={revokeUrl}
                             onChange={e => { setRevokeUrl(e.target.value); setRevokeErr('') }}
                             onKeyDown={e => e.key==='Enter' && doRevoke()}
-                            placeholder="Paste link  —or—  type code (ABC123)"
+                            placeholder="Paste link  —or—  type code / passphrase"
                             style={S({width:'100%',border:`1.5px solid ${revokeErr&&!revokeToken?'#c05050':'var(--line)'}`,borderRadius:'14px',background:'rgba(255,255,255,.55)',padding:'11px 14px',fontFamily:"'Nunito',sans-serif",fontSize:'14px',color:'var(--ink)',outline:'none',boxSizing:'border-box'})}
                           />
                         </div>
@@ -874,7 +866,7 @@ export default function HomePage() {
             {/* ── UPLOAD VIEW ── */}
             {view === 'upload' && mode === 'send' && (
               <div style={{padding:'30px 30px 28px',animation:'h2h-viewin .5s ease both'}}>
-                <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'25px',margin:'0 0 4px',color:'var(--ink)'}}>What should Kit carry?</h1>
+                <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'25px',margin:'0 0 4px',color:'var(--ink)'}}>What should Myobu carry?</h1>
                 <p style={{margin:'0 0 20px',fontSize:'14.5px',color:'var(--soft)',lineHeight:1.5}}>Hand off a file or a note. It travels once, then the trail fades.</p>
 
                 {/* Tab switcher */}
@@ -897,7 +889,7 @@ export default function HomePage() {
                         <path d="M12 16V6m0 0l-4 4m4-4l4 4" stroke="#d98f54" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         <path d="M5 19h14" stroke="#caa86a" strokeWidth="2" strokeLinecap="round"/>
                       </svg>
-                      <div style={{fontFamily:"'Fredoka',sans-serif",fontSize:'15.5px',color:'var(--ink)'}}>{files.length ? 'Add another file' : 'Hand Kit a file'}</div>
+                      <div style={{fontFamily:"'Fredoka',sans-serif",fontSize:'15.5px',color:'var(--ink)'}}>{files.length ? 'Add another file' : 'Hand Myobu a file'}</div>
                       <div style={{fontSize:'12.5px',color:'var(--soft)',marginTop:'3px'}}>Drag it in, or click to browse · up to 200 MB</div>
                     </div>
                     <input ref={fileInputRef} type="file" multiple onChange={e => { addFiles(e.target.files); e.target.value='' }} style={{display:'none'}}/>
@@ -920,7 +912,7 @@ export default function HomePage() {
                 {tab === 'text' && (
                   <textarea
                     value={text} onChange={e => setText(e.target.value)}
-                    placeholder="Write the note Kit should deliver…"
+                    placeholder="Write the note Myobu should deliver…"
                     className="h2h-scroll"
                     style={S({width:'100%',minHeight:'128px',resize:'vertical',border:'1.5px solid var(--line)',borderRadius:'16px',background:'rgba(255,255,255,.5)',padding:'14px 15px',fontFamily:"'Nunito',sans-serif",fontSize:'14.5px',color:'var(--ink)',lineHeight:1.55,outline:'none'})}
                   />
@@ -936,13 +928,34 @@ export default function HomePage() {
                       <option value="7d">7 days</option>
                     </select>
                   </div>
+                  <button
+                    onClick={() => { setUsePassphrase(p => !p); setPassphrase('') }}
+                    style={S({flex:'none',display:'flex',alignItems:'center',gap:'7px',border:`1.5px solid ${usePassphrase?'rgba(91,107,140,.5)':'var(--line)'}`,background:usePassphrase?'rgba(91,107,140,.12)':'var(--parch)',borderRadius:'13px',padding:'7px 13px',cursor:'pointer',fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'13px',color:usePassphrase?'#4a5980':'var(--soft)',transition:'all .2s'})}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                    {usePassphrase ? 'Passphrase on' : 'Add passphrase'}
+                  </button>
                 </div>
+                {usePassphrase && (
+                  <div style={{marginTop:'10px'}}>
+                    <input
+                      value={passphrase}
+                      onChange={e => setPassphrase(e.target.value)}
+                      placeholder="e.g. violet-fox-carries-the-moon"
+                      maxLength={100}
+                      style={S({width:'100%',border:'1.5px solid rgba(91,107,140,.35)',borderRadius:'13px',background:'rgba(255,255,255,.5)',padding:'11px 14px',fontFamily:"'Nunito',sans-serif",fontSize:'14px',color:'var(--ink)',outline:'none',boxSizing:'border-box'})}
+                    />
+                    <p style={{margin:'5px 0 0',fontSize:'12px',color:'var(--soft)',lineHeight:1.4}}>The recipient will need to type this exactly. Leave blank to get an auto code instead.</p>
+                  </div>
+                )}
 
                 {/* Upload progress */}
                 {sending && (
                   <div style={{marginTop:'18px'}}>
                     <div style={{display:'flex',justifyContent:'space-between',fontSize:'13px',color:'var(--soft)',marginBottom:'7px'}}>
-                      <span style={{fontFamily:"'Fredoka',sans-serif",color:'var(--ink)'}}>Kit&apos;s on the way…</span>
+                      <span style={{fontFamily:"'Fredoka',sans-serif",color:'var(--ink)'}}>Myobu&apos;s on the way…</span>
                       <span style={{fontWeight:700,color:'#b96f4c'}}>{pct}%</span>
                     </div>
                     <div style={{height:'9px',borderRadius:'9px',background:'rgba(122,139,90,.16)',overflow:'hidden'}}>
@@ -966,16 +979,22 @@ export default function HomePage() {
                   <span style={{width:'7px',height:'7px',borderRadius:'50%',background:'#7a8b5a',display:'inline-block'}}/>
                   Delivered
                 </div>
-                <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'24px',margin:'0 0 4px',color:'var(--ink)'}}>Kit&apos;s waiting at the other end.</h1>
-                <p style={{margin:'0 0 20px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>Give them this code. They type it on the home page to collect the delivery.</p>
+                <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'24px',margin:'0 0 4px',color:'var(--ink)'}}>Myobu&apos;s waiting at the other end.</h1>
+                <p style={{margin:'0 0 20px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>
+                  {usePassphrase && passphrase.trim()
+                    ? 'Share your passphrase with the recipient — they\'ll type it on the home page.'
+                    : 'Give them this code. They type it on the home page to collect the delivery.'}
+                </p>
 
-                {/* Passcode — primary */}
+                {/* Passcode / passphrase — primary */}
                 <div style={{textAlign:'center',borderRadius:'18px',padding:'20px 18px',background:'linear-gradient(150deg,rgba(122,139,90,.13),rgba(202,168,106,.16))',border:'2px solid rgba(122,139,90,.35)',marginBottom:'18px',animation:'h2h-reveal .55s ease both'}}>
-                  <div style={{fontSize:'11px',letterSpacing:'2px',textTransform:'uppercase',color:'var(--soft)',marginBottom:'10px',fontWeight:700}}>Your access code</div>
-                  <code style={S({display:'block',fontFamily:"'Fredoka',sans-serif",fontSize:'38px',letterSpacing:'10px',fontWeight:700,color:'var(--ink)',animation:'h2h-pulse 2.2s ease-in-out 3'})}>{result.passcode}</code>
+                  <div style={{fontSize:'11px',letterSpacing:'2px',textTransform:'uppercase',color:'var(--soft)',marginBottom:'10px',fontWeight:700}}>
+                    {usePassphrase && passphrase.trim() ? 'Your passphrase' : 'Your access code'}
+                  </div>
+                  <code style={S({display:'block',fontFamily:"'Fredoka',sans-serif",fontSize: usePassphrase && passphrase.trim() ? '20px' : '38px',letterSpacing: usePassphrase && passphrase.trim() ? '1px' : '10px',fontWeight:700,color:'var(--ink)',animation:'h2h-pulse 2.2s ease-in-out 3',wordBreak:'break-all'})}>{result.passcode}</code>
                   <button onClick={() => doCopy(result.passcode, 'code')}
                     style={S({marginTop:'12px',border:'none',cursor:'pointer',fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'13px',padding:'8px 20px',borderRadius:'11px',background:copied==='code'?'#7a8b5a':'rgba(122,139,90,.2)',color:copied==='code'?'#fff':'var(--ink)',transition:'all .2s'})}>
-                    {copied==='code' ? 'Copied ✓' : 'Copy code'}
+                    {copied==='code' ? 'Copied ✓' : usePassphrase && passphrase.trim() ? 'Copy passphrase' : 'Copy code'}
                   </button>
                 </div>
 
@@ -1019,7 +1038,7 @@ export default function HomePage() {
                   <span style={{width:'7px',height:'7px',borderRadius:'50%',background:'#7a8b5a',display:'inline-block'}}/>
                   {rxMeta.type === 'files' ? `${rxMeta.files.length} file${rxMeta.files.length !== 1 ? 's' : ''} delivered` : 'Note delivered'}
                 </div>
-                <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'24px',margin:'0 0 4px',color:'var(--ink)'}}>Kit brought you something.</h1>
+                <h1 style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'24px',margin:'0 0 4px',color:'var(--ink)'}}>Myobu brought you something.</h1>
                 <p style={{margin:'0 0 18px',fontSize:'14px',color:'var(--soft)',lineHeight:1.5}}>
                   {rxMeta.type === 'files' ? "It carried these the whole way over. Take them when you're ready." : "A note, delivered. It's yours to keep."}
                 </p>
@@ -1072,6 +1091,14 @@ export default function HomePage() {
         </section>
 
       </main>
+
+      {/* Tip jar — buy Myobu a coffee */}
+      <footer style={{position:'relative',zIndex:2,display:'flex',flexDirection:'column',alignItems:'center',gap:'12px',padding:'26px 20px 40px',textAlign:'center'}}>
+        <div style={{fontFamily:"'Fredoka',sans-serif",fontWeight:600,fontSize:'15px',color:'var(--ink)'}}>
+          Myobu is free · buy Myobu a coffee ☕
+        </div>
+        <CoffeeWidget />
+      </footer>
 
     </div>
   )

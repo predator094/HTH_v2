@@ -42,7 +42,7 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🤝</div>
           <h1 style={{ color: '#f4f4f5', fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>
-            H2H — Hand to Hand
+            Myobu
           </h1>
           <p style={{ color: '#71717a', fontSize: '0.875rem', marginTop: '0.5rem' }}>
             Enter the passcode to continue

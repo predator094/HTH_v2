@@ -11,7 +11,7 @@ from .storage import delete_prefix
 
 logger = logging.getLogger(__name__)
 
-_SWEEP_INTERVAL = 300  # seconds between sweeps
+_SWEEP_INTERVAL = 1800  # seconds between sweeps (30 min — lets Neon compute auto-suspend when idle)
 
 
 async def run_cleanup_loop() -> None:

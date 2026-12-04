@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     database_url: str = ""  # e.g. postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require
 
     # App
-    frontend_origin: str = "https://h2h.pred8ar.in"
+    frontend_origin: str = "https://myobu.pred8ar.in"
 
     class Config:
         env_file = ".env"

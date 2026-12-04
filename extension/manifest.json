@@ -14,7 +14,7 @@
     "https://chat.openai.com/*",
     "https://claude.ai/*",
     "https://gemini.google.com/*",
-    "https://h2h.pred8ar.in/*"
+    "https://myobu.pred8ar.in/*"
   ],
   "action": {
     "default_popup": "popup/popup.html"

@@ -1,21 +1,28 @@
-name: Deploy HTH
+name: Deploy Myobu
 
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-myobu
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.0
         with:
-          host: 72.62.196.35
+          host: ${{ secrets.SSH_HOST }}
           username: root
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 20m
           script: |
+            set -e
             cd /root/scripts/HTH_v2
-            git pull origin master
-            docker compose build --no-cache
-            docker compose up -d --remove-orphans
+            git pull --ff-only origin master
+            docker compose up -d --build --remove-orphans
+            docker image prune -f

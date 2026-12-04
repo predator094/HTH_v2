@@ -143,10 +143,10 @@ CI/CD is handled by `.github/workflows/deploy.yml`. On push to `main`:
 
 ### Nginx + SSL
 
-Copy `nginx/h2h.conf` to `/etc/nginx/sites-available/h2h` on the VPS, symlink it, then run Certbot:
+Copy `nginx/myobu.conf` to `/etc/nginx/sites-available/myobu.pred8ar.in` on the VPS, symlink it, then run Certbot:
 
 ```bash
-sudo certbot --nginx -d h2h.pred8ar.in
+sudo certbot --nginx -d myobu.pred8ar.in
 sudo systemctl reload nginx
 ```
 

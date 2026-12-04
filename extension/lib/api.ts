@@ -1,7 +1,7 @@
 import type { ConversationExport } from './schema'
 
 // Set this to your deployed H2H backend root (no trailing slash)
-const H2H_BASE = 'https://h2h.pred8ar.in'
+const H2H_BASE = 'https://myobu.pred8ar.in'
 
 // Unambiguous alphanumeric chars — mirrors backend generation
 const PC_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'

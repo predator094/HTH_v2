@@ -13,7 +13,7 @@ export default function Delivery({ meta, shareId, passcode, content, footer }: {
   const label = meta.type === 'files' ? `${n} file${n !== 1 ? 's' : ''} delivered` : 'Note delivered'
 
   return (
-    <div className="animate-viewin p-[30px] max-sm:px-5">
+    <div className="animate-viewin p-[30px] max-sm:px-5 short:py-5">
       <StatusPill>{label}</StatusPill>
       <Heading>Myobu brought you something.</Heading>
       <Lede className="mb-3">

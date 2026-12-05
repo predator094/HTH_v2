@@ -50,7 +50,7 @@ export default function SentView({ result, usedPassphrase, onReset }: {
   }
 
   return (
-    <div className="animate-viewin p-[30px] max-sm:px-5">
+    <div className="animate-viewin p-[30px] max-sm:px-5 short:py-5">
       <StatusPill>Delivered · fades {expires}</StatusPill>
       <Heading>Myobu&apos;s waiting at the other end.</Heading>
       <Lede>
@@ -81,7 +81,7 @@ export default function SentView({ result, usedPassphrase, onReset }: {
 
       {/* direct link — secondary */}
       <p className="mb-[7px] text-[11.5px] uppercase tracking-[1px] text-soft">Or share the direct link</p>
-      <div className="mb-[18px] flex items-center gap-2 rounded-[14px] bg-moss-400/10 py-1.5 pl-[15px] pr-1.5">
+      <div className="mb-[18px] flex items-center gap-2 rounded-[14px] bg-[var(--chip)] py-1.5 pl-[15px] pr-1.5">
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink" title={result.shareUrl}>{result.shareUrl}</span>
         <CopyButton value={result.shareUrl} size="sm" variant="soft" label="Copy link" />
       </div>

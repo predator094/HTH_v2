@@ -17,11 +17,11 @@ type Variant = 'primary' | 'moss' | 'danger' | 'soft' | 'ghost' | 'link'
 type Size    = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'text-white bg-gradient-to-br from-ember-500 to-ember-600 shadow-ember hover:brightness-105',
+  primary: 'text-white bg-[var(--accent)] shadow-[0_4px_0_var(--accent2),0_10px_20px_-8px_rgba(0,0,0,.35)] hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_var(--accent2)]',
   moss:    'text-white bg-gradient-to-br from-moss-500 to-moss-600 shadow-moss hover:brightness-105',
   danger:  'text-white bg-gradient-to-br from-[#b04848] to-[#8f3434] shadow-danger hover:brightness-105',
-  soft:    'text-ink bg-moss-400/20 hover:bg-moss-400/30',
-  ghost:   'text-ink border-[1.5px] border-line bg-transparent hover:bg-moss-400/10',
+  soft:    'text-ink bg-[var(--chip)] hover:brightness-95',
+  ghost:   'text-ink border-[1.5px] border-line bg-transparent hover:bg-[var(--chip)]',
   link:    'text-soft bg-transparent underline-offset-4 hover:underline !p-0 !shadow-none',
 }
 const SIZES: Record<Size, string> = {
@@ -51,7 +51,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'disabled:cursor-not-allowed',
         busy ? '!cursor-wait opacity-70'
           : (variant === 'primary' || variant === 'moss' || variant === 'danger')
-            ? 'disabled:bg-none disabled:bg-moss-400/20 disabled:text-soft disabled:shadow-none disabled:hover:brightness-100'
+            ? 'disabled:bg-none disabled:bg-[var(--chip)] disabled:text-soft disabled:shadow-none disabled:hover:brightness-100 disabled:active:translate-y-0'
             : 'disabled:opacity-60',
         VARIANTS[variant], SIZES[size], block && 'w-full', className,
       )}
@@ -157,8 +157,10 @@ export function ErrorText({ children, className, id }: { children: ReactNode; cl
 
 // ── Segmented tabs (WAI-ARIA tabs pattern, arrow-key navigation) ─────────────
 export interface TabItem<T extends string> { value: T; label: ReactNode; tone?: 'danger' }
-export function Tabs<T extends string>({ items, value, onChange, label, idBase, className, size = 'md' }: {
+export function Tabs<T extends string>({ items, value, onChange, label, idBase, className, size = 'md', variant = 'paper' }: {
   items: TabItem<T>[]; value: T; onChange: (v: T) => void; label: string; idBase: string; className?: string; size?: 'sm' | 'md'
+  /** paper: the active tab is a raised paper slip; pill: a red vermilion pill (main navigation) */
+  variant?: 'paper' | 'pill'
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const onKey = (e: KeyboardEvent, i: number) => {
@@ -173,7 +175,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, idBase, 
     refs.current[n]?.focus()
   }
   return (
-    <div role="tablist" aria-label={label} className={cx('flex gap-1.5 rounded-[14px] bg-moss-400/10 p-[5px]', className)}>
+    <div role="tablist" aria-label={label} className={cx('flex gap-1.5 rounded-[14px] bg-[var(--chip)] p-[5px]', className)}>
       {items.map((it, i) => {
         const on = it.value === value
         return (
@@ -189,10 +191,12 @@ export function Tabs<T extends string>({ items, value, onChange, label, idBase, 
             onClick={() => onChange(it.value)}
             onKeyDown={e => onKey(e, i)}
             className={cx(
-              'flex-1 cursor-pointer rounded-[10px] font-display font-semibold transition-all duration-200',
+              'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] font-display font-semibold transition-all duration-200',
               size === 'sm' ? 'p-2 text-sm' : 'p-[9px] text-[14.5px]',
-              on ? 'bg-parch shadow-tab' : 'bg-transparent text-soft hover:text-ink',
-              on && (it.tone === 'danger' ? 'text-ember-ink' : 'text-ink'),
+              !on && 'bg-transparent text-soft hover:text-ink',
+              on && variant === 'pill' && 'bg-[var(--accent)] text-white shadow-[0_3px_0_var(--accent2),0_6px_12px_-4px_rgba(0,0,0,.3)]',
+              on && variant === 'paper' && 'bg-parch shadow-tab',
+              on && variant === 'paper' && (it.tone === 'danger' ? 'text-ember-ink' : 'text-ink'),
             )}
           >
             {it.label}
@@ -316,4 +320,26 @@ export function FileRow({ name, size, action, children }: { name: string; size: 
 
 export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="rounded-md border border-line bg-parch px-1.5 py-px font-body text-[11px] font-bold text-soft">{children}</kbd>
+}
+
+// ── Icons (paper-cut UI) ─────────────────────────────────────────────────────
+const ICONS = {
+  send: <path d="M2 11 22 3l-7 19-3-8-10-3Zm10 3 2 5 4-12-6 7Z" fill="currentColor" stroke="none" />,
+  receive: <path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16" />,
+  upload: <><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17 18" /><path d="M12 12v7m0-7-3 3m3-3 3 3" /></>,
+  calendar: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4m6-4v4" /></>,
+  lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
+  file: <><path d="M14 3H6v18h12V8l-4-5z" /><path d="M14 3v5h5" /></>,
+  note: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></>,
+} as const
+export type IconName = keyof typeof ICONS
+
+/** Decorative stroke icon sized to the surrounding text (1em by default). */
+export function Icon({ name, size = '1em', className }: { name: IconName; size?: number | string; className?: string }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cx('shrink-0', className)}>
+      {ICONS[name]}
+    </svg>
+  )
 }

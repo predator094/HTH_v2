@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myobu — paper-cut diorama (detailed)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .5 -.18'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  body[data-t=day] {
+    --sky1:#f7eedb; --sky2:#ecd6ae; --ring1:rgba(250,226,176,.55); --ring2:rgba(247,208,146,.55); --ring3:rgba(244,190,118,.6); --sun:#f0a45a;
+    --cloud:#fffaf0; --cloud2:#f1e3c6; --crane:#fffaf0;
+    --m1:#dadccb; --m2:#c5d0c1; --m2s:#b3c1b1; --snow:#fffdf6; --m3:#afbe99; --mist:rgba(255,250,240,.75);
+    --h1:#a1b37b; --h2:#8fa364; --h3:#7c914f;
+    --w1:#cadfd5; --w2:#b4d0c5; --w3:#9ec0b4; --w4:#89aea2; --shimmer:rgba(255,255,255,.8);
+    --vermilion:#cc5538; --vermilion2:#a8402a; --roof:#38433a; --wall:#f8f0de; --stone:#cbbfa4; --stone2:#a09379; --lamp:#ffd68c; --lit:0;
+    --trunk:#6a523d; --bloom:#f8d0d5; --bloom2:#eda9b4; --bloom3:#d9879a; --leaf:#93a85e; --leaf2:#778c4b; --leaf3:#607541;
+    --bamboo:#9db26b; --bamboo2:#7f9652; --grass:#8c9a58; --plume:#efe3c6; --ema:#e9d3a3; --wood:#d8b98a; --gold:#e0b25a;
+    --fg:#4f6538; --fg2:#3e5230; --rock:#bcb09a; --rock2:#978a73; --koi:#ee7d3f; --koi2:#fff6e8; --lotus:#f5bcc6;
+    --shadow:#3c2d19; --shOp:.3; --hl:rgba(255,255,255,.5); --night:0; --day:1;
+    --fox:#e07b3c; --fox2:#c9652d; --fox3:#a84d22; --foxCream:#fbf1dc; --foxDark:#3a2a22; --bib:#c9473a;
+    --paper:#fbf5e8; --paper2:#efe3c9; --paper3:#e0cfac; --ink:#3d362b; --soft:#776a55; --accent:#c9533b; --accent2:#9e3d2a; --chip:#f1e7d1; --line:rgba(61,54,43,.18); --page:#efe6d2;
+  }
+  body[data-t=dusk] {
+    --sky1:#fbd8aa; --sky2:#ea875c; --ring1:rgba(255,204,146,.5); --ring2:rgba(250,164,104,.5); --ring3:rgba(240,124,74,.55); --sun:#e2553a;
+    --cloud:#ffe0c0; --cloud2:#f4bb95; --crane:#fff0dc;
+    --m1:#ebb491; --m2:#da987a; --m2s:#c98466; --snow:#fde4cf; --m3:#c98b63; --mist:rgba(255,226,196,.6);
+    --h1:#ba7b4d; --h2:#a6683f; --h3:#8e5533;
+    --w1:#f1b88d; --w2:#e3a07a; --w3:#cf8766; --w4:#b46e52; --shimmer:rgba(255,232,196,.85);
+    --vermilion:#c0442c; --vermilion2:#96321f; --roof:#45291f; --wall:#f8ddc0; --stone:#caa17d; --stone2:#97704f; --lamp:#ffc469; --lit:.85;
+    --trunk:#5a3726; --bloom:#f09058; --bloom2:#da623b; --bloom3:#b6452a; --leaf:#b27b3f; --leaf2:#946031; --leaf3:#784b27;
+    --bamboo:#b0874c; --bamboo2:#8f6a38; --grass:#a6763f; --plume:#f5cf9c; --ema:#efcd9c; --wood:#c99a6c; --gold:#f0b860;
+    --fg:#5a2e1c; --fg2:#431f13; --rock:#c49e7e; --rock2:#9b765a; --koi:#f08a3a; --koi2:#fff0e0; --lotus:#f7b7a2;
+    --shadow:#5a2814; --shOp:.32; --hl:rgba(255,236,212,.45); --night:0; --day:1;
+    --fox:#e2733a; --fox2:#c65f2d; --fox3:#a2481f; --foxCream:#fde9cf; --foxDark:#3a1f16; --bib:#c43c2c;
+    --paper:#fcefdf; --paper2:#f3d6b5; --paper3:#e3b58a; --ink:#45291f; --soft:#7d5640; --accent:#b63d28; --accent2:#8a2c1c; --chip:#f6e1c6; --line:rgba(69,41,31,.2); --page:#f1dcc4;
+  }
+  body[data-t=night] {
+    --sky1:#303a6a; --sky2:#12173a; --ring1:rgba(160,175,235,.10); --ring2:rgba(170,185,240,.13); --ring3:rgba(190,200,245,.18); --sun:#f3e2a8;
+    --cloud:#3e4679; --cloud2:#343c6d; --crane:#c9cff0;
+    --m1:#353e6d; --m2:#3c4676; --m2s:#343d6a; --snow:#c9cfe9; --m3:#2d3561; --mist:rgba(130,145,210,.2);
+    --h1:#262d56; --h2:#20264c; --h3:#1a1f42;
+    --w1:#2e3662; --w2:#272e57; --w3:#20264b; --w4:#1a1f40; --shimmer:rgba(214,222,255,.55);
+    --vermilion:#a8463b; --vermilion2:#7a3029; --roof:#10142a; --wall:#5a6090; --stone:#4a5078; --stone2:#343958; --lamp:#ffc96b; --lit:1;
+    --trunk:#1d2140; --bloom:#8070ac; --bloom2:#665896; --bloom3:#4f447c; --leaf:#303a67; --leaf2:#272f59; --leaf3:#1f264b;
+    --bamboo:#303b67; --bamboo2:#262f58; --grass:#363e6a; --plume:#68709c; --ema:#8a8364; --wood:#3e4168; --gold:#e8c46c;
+    --fg:#12162f; --fg2:#0c0f24; --rock:#3c4268; --rock2:#2c3155; --koi:#e0773a; --koi2:#e8e2d6; --lotus:#b9a4d8;
+    --shadow:#000010; --shOp:.5; --hl:rgba(200,210,255,.2); --night:1; --day:0;
+    --fox:#d06c32; --fox2:#b25a29; --fox3:#86401d; --foxCream:#ebe0cb; --foxDark:#14101c; --bib:#b8463a;
+    --paper:#2c335c; --paper2:#222949; --paper3:#181d39; --ink:#f1e8d4; --soft:#b9bdd6; --accent:#cf5a40; --accent2:#8e3a2a; --chip:#373f6b; --line:rgba(241,232,212,.16); --page:#1b2040;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Nunito,system-ui,sans-serif; background:var(--page) var(--noise); color:var(--ink); transition:background-color .6s; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:14px 3vw; }
+  h1 { margin:0; font:600 21px Fredoka,sans-serif; }
+  h1 small { display:block; font:400 13px Nunito,sans-serif; color:var(--soft); }
+  .toggle { display:flex; gap:6px; }
+  .toggle button { font:600 14px Fredoka,sans-serif; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer; }
+  .toggle button[aria-pressed=true] { background:var(--accent); color:#fff8ee; border-color:transparent; }
+  .frame { position:relative; margin:0 3vw 40px; aspect-ratio:16/9; border-radius:14px; overflow:hidden; container-type:inline-size; box-shadow:0 16px 44px rgba(0,0,0,.22); }
+  .frame > svg.scene { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .scene * { transition: fill .6s ease, stop-color .6s ease, opacity .6s ease; }
+
+  /* motion */
+  .sway  { transform-box:fill-box; transform-origin:50% 100%; animation:sway 5.5s ease-in-out infinite; }
+  .swayT { transform-box:fill-box; transform-origin:50% 0%;   animation:sway 4.2s ease-in-out infinite; }
+  .drift { animation:drift 80s ease-in-out infinite; }
+  .bob   { animation:bob 4.5s ease-in-out infinite; }
+  .swim  { animation:swim 14s ease-in-out infinite; }
+  .glide { animation:glide 60s linear infinite; }
+  .twinkle { animation:twinkle 3.6s ease-in-out infinite; }
+  .breathe { transform-box:fill-box; transform-origin:50% 100%; animation:breathe 4s ease-in-out infinite; }
+  .tail  { transform-box:fill-box; transform-origin:0% 100%; animation:tail 3.2s ease-in-out infinite; }
+  .flicker { animation:flicker 3s ease-in-out infinite; }
+  @keyframes sway { 0%,100%{transform:rotate(-2.2deg)} 50%{transform:rotate(2.6deg)} }
+  @keyframes drift { 0%,100%{transform:translateX(0)} 50%{transform:translateX(70px)} }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  @keyframes swim { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-46px)} }
+  @keyframes glide { 0%{transform:translate(-300px,40px)} 100%{transform:translate(1900px,-60px)} }
+  @keyframes twinkle { 0%,100%{opacity:.3} 50%{opacity:1} }
+  @keyframes breathe { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.018)} }
+  @keyframes tail { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(6deg)} }
+  @keyframes flicker { 0%,100%{opacity:1} 40%{opacity:.8} 60%{opacity:.95} }
+  .petals i { position:absolute; top:-3%; width:1cqw; height:.75cqw; border-radius:80% 10% 80% 10%; background:var(--bloom2); opacity:calc(var(--day)*.85); animation:fall linear infinite; }
+  .flies i { position:absolute; width:.4cqw; height:.4cqw; border-radius:50%; background:#ffe3a0; box-shadow:0 0 .8cqw .3cqw rgba(255,214,140,.7); opacity:var(--night); animation:fly 6s ease-in-out infinite; }
+  @keyframes fall { 0%{transform:translate(0,0) rotate(0)} 100%{transform:translate(6cqw,58cqw) rotate(320deg)} }
+  @keyframes fly { 0%,100%{transform:translate(0,0);filter:brightness(.6)} 50%{transform:translate(.8cqw,-1.2cqw);filter:brightness(1.2)} }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; } }
+
+  /* card — stacked washi sheets */
+  .card { position:absolute; right:5%; top:23%; width:29%; padding:2.3cqw 2.2cqw 2cqw; font-size:1.1cqw; color:var(--ink);
+          background:var(--paper) var(--noise); border-radius:.8cqw; box-shadow:.35cqw .35cqw 0 var(--paper2), .7cqw .7cqw 0 var(--paper3), 0 1.8cqw 3.2cqw rgba(0,0,0,.3); }
+  .card::before { display:none; content:''; position:absolute; left:1.6cqw; top:-.5cqw; width:5cqw; height:1cqw; background:var(--accent); border-radius:.15cqw; box-shadow:.5cqw .35cqw 0 var(--gold); transform:rotate(-3deg); }
+  .card .tabs { display:flex; gap:.4cqw; margin-bottom:1.4cqw; background:var(--chip); border-radius:.8cqw; padding:.4cqw; }
+  .card .tabs span { flex:1; text-align:center; padding:.6cqw 0; font:600 1.2cqw Fredoka,sans-serif; color:var(--soft); }
+  .card .tabs .on { background:var(--paper); color:var(--ink); border-radius:.6cqw; box-shadow:0 .25cqw .5cqw rgba(0,0,0,.14); }
+  .card h3 { margin:0 0 .4cqw; font:600 1.8cqw/1.15 Fredoka,sans-serif; }
+  .card p { margin:0 0 1.2cqw; color:var(--soft); line-height:1.4; }
+  .card .drop { text-align:center; padding:1.4cqw 1cqw; margin-bottom:1cqw; font:500 1.25cqw Fredoka,sans-serif; border:.18cqw dashed var(--line); border-radius:1cqw; background:var(--chip); }
+  .card .drop small { display:block; font:400 .95cqw Nunito,sans-serif; color:var(--soft); margin-top:.3cqw; }
+  .card .row { display:flex; gap:.6cqw; margin-bottom:1.1cqw; }
+  .card .row span { flex:1; padding:.6cqw .6cqw; font-weight:700; font-size:.9cqw; white-space:nowrap; text-align:center; background:var(--chip); border-radius:.7cqw; box-shadow:0 .15cqw .3cqw rgba(0,0,0,.1); }
+  .card button { display:block; width:100%; padding:1cqw; border:0; font:600 1.4cqw Fredoka,sans-serif; color:#fff8ee; background:var(--accent); border-radius:.9cqw; box-shadow:0 .3cqw 0 var(--accent2), 0 .8cqw 1.4cqw rgba(0,0,0,.22); cursor:pointer; }
+  .brand { position:absolute; left:3%; top:0; display:flex; gap:1cqw; align-items:center; font:600 1.75cqw Fredoka,sans-serif; color:var(--ink); }
+  .brand i { display:flex; align-items:center; justify-content:center; width:3.6cqw; height:4.8cqw; padding-top:.6cqw; font-size:2.2cqw; color:#fff8ee; background:var(--accent); border-radius:0 0 1cqw 1cqw; box-shadow:.2cqw .25cqw 0 var(--accent2), 0 .6cqw 1.2cqw rgba(0,0,0,.25); }
+  .brand small { display:block; font:400 .85cqw Nunito,sans-serif; letter-spacing:.18em; text-transform:uppercase; color:var(--soft); }
+  .card svg { vertical-align:-.14em; }
+  .card .tabs .on { background:var(--accent) !important; color:#fff8ee !important; box-shadow:0 .25cqw 0 var(--accent2), 0 .4cqw .8cqw rgba(0,0,0,.18) !important; }
+  .card .drop .ic { display:block; color:var(--soft); margin-bottom:.3cqw; }
+  .card .drop .ic svg { width:2.4cqw; height:2.4cqw; }
+  .card button svg { margin-right:.4cqw; }
+  .tailF { transform-box:fill-box; transform-origin:100% 50%; animation:tailF 4s ease-in-out infinite; }
+  @keyframes tailF { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-2.5deg)} }
+</style>
+</head>
+<body data-t="day">
+<header>
+  <h1>A · Paper-cut diorama — detailed version<small>Gentle motion included. Switch the time of day to compare.</small></h1>
+  <div class="toggle" role="group" aria-label="Time of day">
+    <button data-t="day" aria-pressed="true">☀ Day</button>
+    <button data-t="dusk" aria-pressed="false">🌅 Dusk</button>
+    <button data-t="night" aria-pressed="false">🌙 Night</button>
+  </div>
+</header>
+<div class="frame" id="frame"></div>
+
+<script>
+const v = k => `var(--${k})`
+const W = 1600, H = 900
+
+// Catmull-Rom → cubic bezier through points
+function smooth(p) {
+  let d = `M${p[0][0]},${p[0][1]}`
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]},${p2[1]}`
+  }
+  return d
+}
+const sheet = inner => `<g filter="url(#pc-sh)">${inner}</g>`
+function land(pts, fill, bottom = H) {
+  const top = smooth(pts), a = pts[0][0], b = pts[pts.length - 1][0]
+  return `<path d="${top} L${b},${bottom} L${a},${bottom} Z" fill="${v(fill)}"/><path d="${top}" fill="none" stroke="${v('hl')}" stroke-width="2.5" stroke-linecap="round"/>`
+}
+function wave(y, amp, seg, phase = 0) {
+  const pts = []
+  for (let x = -seg + phase, i = 0; x <= W + seg; x += seg / 2, i++) pts.push([Math.round(x), y + (i % 2 ? amp : -amp)])
+  return pts
+}
+
+/* ── sky pieces ─────────────────────────────── */
+const SUN = [900, 230]
+const sun = () => `
+  ${sheet(`<circle cx="${SUN[0]}" cy="${SUN[1]}" r="300" fill="${v('ring1')}"/>`)}
+  ${sheet(`<circle cx="${SUN[0]}" cy="${SUN[1]}" r="225" fill="${v('ring2')}"/>`)}
+  ${sheet(`<circle cx="${SUN[0]}" cy="${SUN[1]}" r="160" fill="${v('ring3')}"/>`)}
+  ${sheet(`<circle cx="${SUN[0]}" cy="${SUN[1]}" r="98" fill="${v('sun')}"/>
+    <g style="opacity:var(--night)" fill="#e3cf8e"><circle cx="${SUN[0]-30}" cy="${SUN[1]-22}" r="15"/><circle cx="${SUN[0]+28}" cy="${SUN[1]+20}" r="11"/><circle cx="${SUN[0]+8}" cy="${SUN[1]-36}" r="7"/><circle cx="${SUN[0]-14}" cy="${SUN[1]+34}" r="6"/></g>`)}`
+const star = (x, y, s, d) => `<path class="twinkle" style="animation-delay:${d}s" transform="translate(${x},${y}) scale(${s})" d="M0,-6 L1.4,-1.4 L6,0 L1.4,1.4 L0,6 L-1.4,1.4 L-6,0 L-1.4,-1.4 Z" fill="#fbf1cf"/>`
+const stars = () => `<g style="opacity:var(--night)">${[[120,90,1.2],[260,170,.8],[380,70,1],[520,140,.7],[640,60,1.3],[1080,80,.9],[1180,170,.7],[1320,60,1.1],[1460,140,.8],[60,240,.7],[740,150,.6],[1540,260,.9],[460,250,.6],[1260,280,.7]].map(([x,y,s],i)=>star(x,y,s,(i*.43)%3)).join('')}</g>`
+function kumo(x, y, w) {
+  return `<g class="drift" style="animation-delay:${-x/20}s">${sheet(`
+    <rect x="${x}" y="${y}" width="${w}" height="26" rx="13" fill="${v('cloud')}"/>
+    <rect x="${x + w*.22}" y="${y - 20}" width="${w*.5}" height="24" rx="12" fill="${v('cloud')}"/>
+    <circle cx="${x}" cy="${y + 13}" r="19" fill="${v('cloud')}"/><circle cx="${x}" cy="${y + 13}" r="12" fill="${v('cloud2')}"/><circle cx="${x+3}" cy="${y + 12}" r="6" fill="${v('cloud')}"/>
+    <circle cx="${x + w*.72}" cy="${y - 8}" r="15" fill="${v('cloud')}"/><circle cx="${x + w*.72}" cy="${y - 8}" r="9" fill="${v('cloud2')}"/><circle cx="${x + w*.72 - 2}" cy="${y - 9}" r="4.5" fill="${v('cloud')}"/>
+    <rect x="${x + 30}" y="${y + 10}" width="${w*.6}" height="5" rx="2.5" fill="${v('cloud2')}"/>`)}</g>`
+}
+const crane = (x, y, s, d) => `<g class="glide" style="animation-delay:${d}s;opacity:calc(var(--day)*.95 + var(--night)*.5)"><g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">
+  <path d="M0,0 L-30,-14 L-10,2 Z" fill="${v('crane')}"/><path d="M0,0 L-6,-30 L6,-2 Z" fill="${v('cloud2')}"/>
+  <path d="M-12,2 L14,-2 L26,-12 L20,0 L8,6 Z" fill="${v('crane')}"/><path d="M-12,2 L-24,-4 L-18,4 Z" fill="${v('crane')}"/>
+  <path d="M26,-12 L30,-14 L28,-10 Z" fill="${v('vermilion')}"/></g></g>`
+
+/* ── distant land ────────────────────────────── */
+const fuji = () => sheet(`
+  <path d="M250,650 L615,300 Q662,256 700,254 Q738,256 785,300 L1150,650 Z" fill="${v('m2')}"/>
+  <path d="M700,254 Q738,256 785,300 L1150,650 L820,650 L740,430 Z" fill="${v('m2s')}"/>
+  <path d="M615,300 Q662,256 700,254 Q738,256 785,300 L806,322 L780,314 L764,344 L742,318 L724,356 L704,322 L684,352 L666,316 L646,338 L630,312 L598,318 Z" fill="${v('snow')}"/>
+  <path d="M700,254 Q738,256 785,300 L806,322 L780,314 L764,344 L742,318 L724,356 L716,300 Z" fill="${v('m2s')}" opacity=".25"/>`)
+const conifer = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-1.6" y="2" width="3.2" height="7" fill="${v('trunk')}"/>
+  ${[[0,4,15,14],[0,-8,12,13],[0,-19,9,12],[0,-29,6,10]].map(([dx,y0,w,h])=>`<path d="M0,${y0-h} L${-w},${y0} L0,${y0-2} Z" fill="${v('leaf2')}"/><path d="M0,${y0-h} L${w},${y0} L0,${y0-2} Z" fill="${v('leaf3')}"/>`).join('')}</g>`
+function pagoda(x, y, s) {
+  const roof = (yy, w) => `<path d="M${-w/2},${yy} Q0,${yy-6} ${w/2},${yy} L${w/2+6},${yy-6} L${w/2-8},${yy-10} L${-w/2+8},${yy-10} L${-w/2-6},${yy-6} Z" fill="${v('roof')}"/>`
+  let g = `<rect x="-9" y="-104" width="18" height="104" fill="${v('vermilion')}"/>`
+  for (let i = 0; i < 5; i++) g += `<rect x="${-7 + i}" y="${-20 - i*20}" width="${14 - 2*i}" height="12" fill="${v('wall')}"/>` + roof(-4 - i*20, 54 - i*7)
+  g += `<rect x="-1.2" y="-140" width="2.4" height="44" fill="${v('gold')}"/>` + [0,1,2,3].map(i=>`<ellipse cx="0" cy="${-112 - i*6}" rx="${5-i*.6}" ry="1.6" fill="${v('gold')}"/>`).join('')
+  return `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">${g}</g>`
+}
+const miniTorii = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">
+  <rect x="-15" y="-40" width="4" height="40" fill="${v('vermilion')}"/><rect x="11" y="-40" width="4" height="40" fill="${v('vermilion')}"/>
+  <rect x="-18" y="-33" width="36" height="3.5" fill="${v('vermilion')}"/><path d="M-22,-41 Q0,-45 22,-41 L22,-37 L-22,-37 Z" fill="${v('roof')}"/>
+  <rect x="-16" y="-37.5" width="32" height="3" fill="${v('vermilion')}"/><rect x="-16" y="-4" width="5" height="4" fill="${v('roof')}"/><rect x="11" y="-4" width="5" height="4" fill="${v('roof')}"/></g>`
+const senbon = () => { let g = ''; for (let i = 6; i >= 0; i--) { const t = i/6; g += miniTorii(500 - t*150, 668 - t*58, 1 - t*.55) } return `<g filter="url(#pc-sm)">${g}</g>` }
+
+/* ── shrine grounds ──────────────────────────── */
+const lanternGlow = (x, y, r) => `<circle class="flicker" cx="${x}" cy="${y}" r="${r}" fill="url(#lampGlow)" style="opacity:var(--lit)"/>`
+const hall = (cx, gy, s) => `<g transform="translate(${cx},${gy}) scale(${s}) translate(-602,-613)" filter="url(#pc-sm)">
+  <rect x="522" y="604" width="160" height="10" fill="${v('stone')}"/><rect x="580" y="613" width="44" height="6" fill="${v('stone2')}"/><rect x="586" y="608" width="32" height="5" fill="${v('stone')}"/><line x1="522" y1="609" x2="682" y2="609" stroke="${v('stone2')}" stroke-width=".8"/>
+  <rect x="546" y="574" width="112" height="30" fill="${v('wall')}"/>
+  ${[546,574,626,652].map(px=>`<rect x="${px}" y="570" width="6" height="34" fill="${v('vermilion')}"/>`).join('')}
+  ${[552,560,568,636,644,652].map(px=>`<line x1="${px}" y1="576" x2="${px}" y2="602" stroke="${v('stone2')}" stroke-width=".8" opacity=".6"/>`).join('')}
+  <line x1="546" y1="588" x2="586" y2="588" stroke="${v('stone2')}" stroke-width=".8" opacity=".6"/><line x1="618" y1="588" x2="658" y2="588" stroke="${v('stone2')}" stroke-width=".8" opacity=".6"/>
+  <rect x="586" y="580" width="32" height="24" fill="${v('roof')}" opacity=".6"/><rect x="590" y="584" width="24" height="20" fill="${v('lamp')}" style="opacity:var(--lit)"/>
+  <rect x="592" y="596" width="20" height="8" fill="${v('trunk')}"/>
+  <rect x="540" y="564" width="124" height="8" fill="${v('vermilion')}"/><rect x="544" y="572" width="116" height="2.5" fill="${v('gold')}"/>
+  <path d="M494,570 Q546,566 562,532 L642,532 Q658,566 710,570 L706,576 Q650,574 602,576 Q554,574 498,576 Z" fill="${v('roof')}"/>
+  <path d="M556,548 L648,548 L644,540 L560,540 Z" fill="${v('vermilion2')}"/>
+  ${Array.from({length:17},(_,k)=>{const t=k/16,x=500+t*204,xt=560+t*84; return `<line x1="${x}" y1="${569-Math.sin(t*Math.PI)*2}" x2="${xt}" y2="534" stroke="${v('roof')}" stroke-width="1.1" opacity=".35"/>`}).join('')}
+  <path d="M558,534 L576,510 L628,510 L646,534 Z" fill="${v('roof')}"/><path d="M540,540 Q602,530 664,540" stroke="${v('hl')}" stroke-width="2" fill="none"/>
+  <rect x="570" y="507" width="64" height="6" fill="${v('roof')}"/>
+  <path d="M574,509 L562,492 M582,509 L570,492 M622,509 L634,492 M630,509 L642,492" stroke="${v('roof')}" stroke-width="3.2" stroke-linecap="round"/>
+  ${[584,596,608,620].map(px=>`<rect x="${px}" y="503" width="6" height="4" rx="1" fill="${v('gold')}"/>`).join('')}
+  <path d="M552,579 Q602,594 652,579" stroke="${v('ema')}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${[568,586,602,618,636].map(px=>`<path d="M${px},586 l4,4 l-4,3 l4,4 l-4,3" stroke="#fffdf6" stroke-width="2" fill="none"/>`).join('')}
+  ${[556,648].map(px=>`${lanternGlow(px,590,22)}<g class="swayT"><line x1="${px}" y1="574" x2="${px}" y2="580" stroke="${v('roof')}" stroke-width="1.5"/><rect x="${px-6}" y="580" width="12" height="3" fill="${v('roof')}"/><ellipse cx="${px}" cy="590" rx="7.5" ry="9" fill="${v('vermilion')}"/><path d="M${px-7},587 h14 M${px-7},593 h14" stroke="${v('vermilion2')}" stroke-width="1"/><rect x="${px-6}" y="598" width="12" height="3" fill="${v('roof')}"/></g>`).join('')}
+</g>`
+function stoneLantern(x, y, s) {
+  return `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">${lanternGlow(0,-48,38)}
+    <path d="M-16,0 L16,0 L13,-6 L-13,-6 Z" fill="${v('stone2')}"/><path d="M-11,-6 L11,-6 L9,-10 L-9,-10 Z" fill="${v('stone')}"/>
+    <rect x="-5" y="-36" width="10" height="26" fill="${v('stone')}"/><path d="M-5,-30 h10 M-5,-18 h10" stroke="${v('stone2')}" stroke-width=".9"/>
+    <rect x="1.5" y="-36" width="3.5" height="26" fill="${v('stone2')}" opacity=".5"/>
+    <path d="M-13,-36 L13,-36 L11,-41 L-11,-41 Z" fill="${v('stone2')}"/>
+    <rect x="-9" y="-57" width="18" height="16" fill="${v('stone')}"/><rect x="3" y="-57" width="6" height="16" fill="${v('stone2')}" opacity=".45"/>
+    <rect x="-5" y="-53" width="10" height="9" fill="${v('stone2')}"/><rect class="flicker" x="-5" y="-53" width="10" height="9" fill="${v('lamp')}" style="opacity:var(--lit)"/>
+    <path d="M0,-53 v9 M-5,-48.5 h10" stroke="${v('stone2')}" stroke-width="1"/>
+    <path d="M-20,-56 Q0,-62 20,-56 L24,-60 Q20,-60 12,-69 L-12,-69 Q-20,-60 -24,-60 Z" fill="${v('stone2')}"/><path d="M-12,-69 L12,-69 L8,-72 L-8,-72 Z" fill="${v('stone')}"/>
+    <path d="M0,-72 C-4,-72 -5,-76 -3,-79 C-2,-81 0,-83 0,-84 C0,-83 2,-81 3,-79 C5,-76 4,-72 0,-72 Z" fill="${v('stone2')}"/>
+    <path d="M-20,-58 Q-12,-62 -6,-62 Q-12,-58 -20,-57 Z M-15,-2 q4,-4 9,-1 q-4,2 -9,1 Z" fill="${v('leaf2')}" opacity=".9"/></g>`
+}
+const flower = (x, y, r, rot = 0, c = 'bloom') => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${r/10})">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0,0 C-5,-3 -6,-9 -3,-11 L0,-9 L3,-11 C6,-9 5,-3 0,0 Z" fill="${v(c)}"/>`).join('')}<circle r="1.8" fill="${v('bloom3')}"/></g>`
+// flat layered blossom mass: three paper sheets (dark → light), each a union of circles, offsets not concentric
+const rnd = i => ((i * 9301 + 49297) % 233280) / 233280
+function blossomMass(cl) {
+  const layer = (sel, dx, dy, k, c) => `<g filter="url(#pc-sm)" fill="${v(c)}">${cl.filter((_,i)=>sel(i)).map(([x,y,r],i)=>`<circle cx="${(x+dx+(rnd(i+11)-.5)*r*.5).toFixed(1)}" cy="${(y+dy+(rnd(i+5)-.5)*r*.4).toFixed(1)}" r="${(r*k).toFixed(1)}"/>`).join('')}</g>`
+  return layer(()=>true,0,0,1,'bloom3') + layer(()=>true,-6,-9,.82,'bloom2') + layer(i=>i%2===0,-10,-16,.58,'bloom')
+}
+function sakuraTree(x, y, s) {
+  const blobs = [[-46,-110,34],[-6,-136,42],[38,-112,34],[-24,-86,32],[22,-82,30],[-62,-82,22],[60,-86,22],[8,-104,30]]
+  let g = `<path d="M-6,0 C-4,-34 -10,-56 -2,-84 L5,-84 C3,-58 8,-34 8,0 Z" fill="${v('trunk')}"/><path d="M0,-64 C-16,-76 -30,-84 -40,-96 M3,-72 C18,-86 32,-92 44,-98 M0,-80 C2,-100 -4,-112 -6,-124" stroke="${v('trunk')}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+  g += blossomMass(blobs)
+  g += [[-50,-120],[-10,-150],[30,-124],[-30,-96],[16,-92],[52,-96],[-66,-90],[4,-114]].map(([fx,fy],i)=>flower(fx,fy,6,i*23)).join('')
+  return `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">${g}</g>`
+}
+function bamboo(x0, y, n) {
+  let g = ''
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * 15 + (i % 2) * 4, h = 150 + (i * 37) % 70, c = i % 2 ? 'bamboo2' : 'bamboo'
+    g += `<g class="sway" style="animation-delay:${-i*.7}s;animation-duration:${6+i%3}s"><rect x="${x}" y="${y-h}" width="6" height="${h}" rx="2" fill="${v(c)}"/>`
+    for (let k = 1; k < h / 34; k++) g += `<rect x="${x-1}" y="${y - k*34}" width="8" height="2.5" rx="1" fill="${v('leaf3')}"/>`
+    g += [[-1,0.75],[1,0.55],[-1,0.4],[1,0.9]].map(([dir,f],j)=>`<path d="M${x+3},${y-h*f} q${dir*14},${-6} ${dir*28},${2} q${-dir*14},${3} ${-dir*28},${-2} Z" fill="${v(j%2?'leaf':'leaf2')}"/>`).join('') + '</g>'
+  }
+  return `<g filter="url(#pc-sm)">${g}</g>`
+}
+function emaRack(x, y, s) {
+  const pl = (px, py, i) => `<g class="swayT" style="animation-delay:${-i*.5}s"><line x1="${px}" y1="${py-7}" x2="${px}" y2="${py-3}" stroke="${v('vermilion')}" stroke-width="1.2"/><path d="M${px-7},${py} L${px},${py-4} L${px+7},${py} L${px+7},${py+9} L${px-7},${py+9} Z" fill="${v('ema')}" stroke="${v('stone2')}" stroke-width=".6"/><path d="M${px-3.5},${py+3} h7 M${px-3.5},${py+6} h5" stroke="${v(i%3?'stone2':'vermilion')}" stroke-width=".9" stroke-linecap="round"/></g>`
+  return `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">
+    <rect x="-46" y="-44" width="5" height="44" fill="${v('trunk')}"/><rect x="41" y="-44" width="5" height="44" fill="${v('trunk')}"/>
+    <path d="M-56,-46 Q0,-53 56,-46 L50,-54 L-50,-54 Z" fill="${v('roof')}"/>
+    <rect x="-46" y="-42" width="92" height="2.5" fill="${v('trunk')}"/><rect x="-46" y="-22" width="92" height="2.5" fill="${v('trunk')}"/>
+    ${[-34,-20,-6,8,22,34].map((dx,i)=>pl(dx,-33,i)).join('')}${[-27,-13,1,15,29].map((dx,i)=>pl(dx,-13,i+6)).join('')}</g>`
+}
+
+/* ── lake ─────────────────────────────────────── */
+const TORII = `<g>
+  <polygon points="-34,0 -22,0 -24,-148 -32,-148" fill="${v('vermilion')}"/><polygon points="22,0 34,0 32,-148 24,-148" fill="${v('vermilion')}"/>
+  <polygon points="-27,0 -22,0 -24,-148 -28,-148" fill="${v('vermilion2')}" opacity=".55"/><polygon points="29,0 34,0 32,-148 28,-148" fill="${v('vermilion2')}" opacity=".55"/>
+  <rect x="-36" y="-12" width="16" height="12" fill="${v('roof')}"/><rect x="20" y="-12" width="16" height="12" fill="${v('roof')}"/>
+  <rect x="-56" y="-124" width="112" height="10" fill="${v('vermilion')}"/><rect x="-56" y="-117" width="112" height="3" fill="${v('vermilion2')}" opacity=".6"/>
+  <rect x="-5" y="-146" width="10" height="22" fill="${v('vermilion')}"/><rect x="-4" y="-142" width="8" height="12" fill="${v('gold')}"/>
+  <path d="M-60,-146 L60,-146 L64,-157 L-64,-157 Z" fill="${v('vermilion')}"/><path d="M-60,-146 L60,-146 L61,-150 L-61,-150 Z" fill="${v('vermilion2')}" opacity=".5"/>
+  <path d="M-80,-155 Q0,-165 80,-155 L76,-168 Q0,-180 -76,-168 Z" fill="${v('roof')}"/>
+  <path d="M-74,-168 Q0,-180 74,-168" stroke="${v('hl')}" stroke-width="2.4" fill="none"/></g>`
+const torii = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sh)">${TORII}</g>`
+const bridge = () => `<g filter="url(#pc-sm)">
+  <path d="M400,758 Q540,664 680,758 L680,770 Q540,682 400,770 Z" fill="${v('vermilion')}"/>
+  <path d="M430,770 Q540,708 650,770" stroke="${v('vermilion2')}" stroke-width="5" fill="none"/>
+  <path d="M410,734 Q540,642 670,734" stroke="${v('vermilion')}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${[0,1,2,3,4,5,6,7,8].map(i=>{const t=i/8,x=410+t*260,yTop=734-4*t*(1-t)*92,yDeck=760-4*t*(1-t)*90; return `<line x1="${x}" y1="${yTop}" x2="${x}" y2="${yDeck}" stroke="${v('vermilion')}" stroke-width="3.5"/>`}).join('')}
+  ${[410,670].map(x=>`<rect x="${x-4}" y="726" width="8" height="${x<500?40:38}" fill="${v('vermilion')}"/><circle cx="${x}" cy="724" r="4.5" fill="${v('gold')}"/>`).join('')}</g>`
+const koi = (x, y, s, d, flip) => `<g class="swim" style="animation-delay:${d}s"><g transform="translate(${x},${y}) scale(${flip ? -s : s},${s})" filter="url(#pc-sm)">
+  <path d="M-26,0 C-18,-9 6,-10 18,-3 L30,-10 L26,0 L30,10 L18,3 C6,10 -18,9 -26,0 Z" fill="${v('koi2')}"/>
+  <path d="M-16,-6 C-8,-9 0,-7 4,-3 C0,0 -10,0 -16,-6 Z M6,-6 C10,-6 14,-4 16,-2 C12,0 8,-1 6,-6 Z" fill="${v('koi')}"/><path d="M18,-3 L30,-10 L26,0 L30,10 L18,3 Z" fill="${v('koi')}" opacity=".85"/>
+  <path d="M-6,4 L2,12 L4,5 Z" fill="${v('koi')}" opacity=".7"/><circle cx="-20" cy="-2" r="1.3" fill="${v('foxDark')}"/></g></g>`
+const lotus = (x, y, s, bloom) => `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">
+  <path d="M0,0 m-26,0 a26,8 0 1,0 52,0 a26,8 0 1,0 -52,0 M0,0 L20,-5 L18,2 Z" fill="${v('leaf2')}" fill-rule="evenodd"/><ellipse cx="-2" cy="-1" rx="18" ry="5" fill="${v('leaf')}"/>
+  ${bloom ? `<path d="M0,-4 C-10,-10 -12,-20 -8,-26 C-4,-20 -2,-14 0,-4 Z M0,-4 C10,-10 12,-20 8,-26 C4,-20 2,-14 0,-4 Z" fill="${v('lotus')}"/><path d="M0,-4 C-5,-14 -4,-26 0,-32 C4,-26 5,-14 0,-4 Z" fill="${v('bloom')}"/>` : ''}</g>`
+const floater = (x, y, d) => `<g class="bob" style="animation-delay:${d}s;opacity:var(--lit)">
+  <ellipse cx="${x}" cy="${y+13}" rx="24" ry="5" fill="${v('lamp')}" opacity=".35"/><circle cx="${x}" cy="${y}" r="20" fill="url(#lampGlow)"/>
+  <rect x="${x-7}" y="${y-8}" width="14" height="15" rx="1.5" fill="${v('lamp')}"/><rect x="${x-9}" y="${y+6}" width="18" height="3.5" fill="${v('roof')}"/><path d="M${x-8},${y-8} L${x},${y-14} L${x+8},${y-8} Z" fill="${v('roof')}"/></g>`
+
+/* ── near banks / foreground ─────────────────── */
+function susuki(x, y, s, d) {
+  const bl = [[-18,-46],[-8,-70],[2,-84],[12,-66],[22,-50],[-28,-28],[30,-30]]
+  return `<g transform="translate(${x},${y}) scale(${s})"><g class="sway" style="animation-delay:${d}s">${bl.map(([dx,dy])=>`<path d="M0,0 Q${dx*.3},${dy*.6} ${dx},${dy}" stroke="${v('grass')}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`).join('')}
+    ${bl.slice(1,5).map(([dx,dy])=>`<ellipse cx="${dx+(dx>0?3:-3)}" cy="${dy-5}" rx="3.8" ry="11" fill="${v('plume')}" transform="rotate(${dx*1.4} ${dx} ${dy})"/>`).join('')}</g></g>`
+}
+const tuft = (x, y, s, c = 'leaf') => `<path transform="translate(${x},${y}) scale(${s})" d="M-24,0 Q-20,-14 -14,-4 Q-10,-22 -4,-6 Q0,-26 4,-6 Q10,-22 14,-4 Q20,-14 24,0 Z" fill="${v(c)}"/>`
+const rock = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})" filter="url(#pc-sm)">
+  <path d="M-36,0 C-38,-16 -26,-30 -6,-31 C16,-32 34,-18 34,0 Z" fill="${v('rock2')}"/>
+  <path d="M-30,-3 C-31,-17 -19,-27 -4,-27 C8,-27 16,-22 20,-14 C6,-15 -10,-9 -30,-3 Z" fill="${v('rock')}"/>
+  <path d="M6,-27 L2,-17 L8,-10 M-14,-8 L-10,-2" stroke="${v('rock2')}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M-20,-25 C-12,-31 -2,-33 8,-30 C2,-28 -8,-26 -20,-25 Z" fill="${v('leaf')}"/>
+  <path d="M-36,0 q8,-3 16,0 q8,3 16,0 q8,-3 16,0 q8,3 22,0" stroke="${v('shimmer')}" stroke-width="1.4" fill="none"/></g>`
+function fox(x, y, s) {
+  const g = (inner, cls = '', style = '') => `<g filter="url(#pc-fox)" class="${cls}" style="${style}">${inner}</g>`
+  const P = (pts, c) => `<polygon points="${pts}" fill="${c}"/>`
+  const tail = g(P('158,150 214,150 226,108 168,132','#d98f54') + P('168,132 226,108 220,82 182,110','#c87a45') + P('182,110 220,82 200,64 178,96','#f3ead8') + P('158,150 168,132 182,170','#c87a45')
+    + `<path d="M200,64 l4,6 l3,-4 l2,7 l4,-3 M186,104 l5,2" stroke="#e9dcc2" stroke-width="1.2" fill="none"/>`, 'tail2')
+  const body = g(P('96,124 164,124 178,212 82,212','#d98f54') + P('96,124 130,118 164,124 130,150','#e3a86b') + P('116,132 144,132 152,212 108,212','#f3ead8')
+    + `<path d="M116,150 l4,4 l-3,4 l4,4 M144,150 l-4,4 l3,4 l-4,4 M124,184 l3,4 l3,-4 l3,4" stroke="#e9dcc2" stroke-width="1.3" fill="none"/>`
+    + P('86,168 104,168 100,214 80,214','#c87a45') + P('156,168 174,168 180,214 160,214','#c87a45')
+    + P('98,206 122,206 120,222 96,222','#3a2e26') + P('138,206 162,206 164,222 140,222','#3a2e26') + `<path d="M103,222 v-5 M110,222 v-5 M145,222 v-5 M152,222 v-5" stroke="#5a4a3e" stroke-width="1.2"/>`)
+  const scarf = g(P('98,128 162,128 152,144 130,170 108,144','var(--bib)') + P('98,128 162,128 158,135 102,135','var(--vermilion2)')
+    + `<path d="M124,146 h12 M125,149 h10 M126.5,149 v7 M133.5,149 v7" stroke="#fff3e0" stroke-width="1.6" stroke-linecap="round"/><circle cx="130" cy="170" r="3" fill="var(--gold)"/>`)
+  const head = g(P('92,88 76,28 124,66','#c87a45') + P('98,82 86,44 118,66','#4a3a32') + P('100,78 90,52 112,70','#f3ead8') + P('168,88 184,28 136,66','#c87a45') + P('162,82 174,44 142,66','#4a3a32') + P('160,78 170,52 148,70','#f3ead8')
+    + P('98,70 130,56 162,70 170,100 90,100','#d98f54') + P('98,70 130,56 162,70 130,94','#e3a86b')
+    + `<path d="M122,64 l-4,-8 M138,64 l4,-8" stroke="var(--vermilion)" stroke-width="2.6" stroke-linecap="round"/>`
+    + P('90,100 76,116 116,128 110,102','#f3ead8') + P('170,100 184,116 144,128 150,102','#f3ead8')
+    + `<path d="M76,116 l5,-2 l-1,5 l5,-1 M184,116 l-5,-2 l1,5 l-5,-1" stroke="#f3ead8" stroke-width="2" fill="none" stroke-linejoin="round"/>`
+    + P('106,102 130,142 154,102 130,120','#f7f0e0') + P('106,102 130,120 154,102','#e9dcc2') + P('123,126 137,126 130,138','#3a3328')
+    + P('108,100 121,97 119,109 107,107','#3a3328') + P('152,100 139,97 141,109 153,107','#3a3328') + `<circle cx="112" cy="101" r="1.8" fill="#fff"/><circle cx="148" cy="101" r="1.8" fill="#fff"/>`)
+  const fire = `<g style="opacity:var(--night)"><g class="bob"><path d="M62,66 C72,54 73,44 62,30 C51,44 52,54 62,66 Z" fill="#8fd2f5" opacity=".85"/><path d="M62,62 C68,53 69,46 62,38 C55,46 56,53 62,62 Z" fill="#e8fbff"/></g><g class="bob" style="animation-delay:-2s"><path d="M210,58 C218,48 219,40 210,28 C201,40 202,48 210,58 Z" fill="#8fd2f5" opacity=".8"/><path d="M210,55 C215,47 216,42 210,35 C204,42 205,47 210,55 Z" fill="#e8fbff"/></g></g>`
+  return `<g transform="translate(${x},${y}) scale(${s}) translate(-130,-222)"><g class="breathe">${tail}${body}${scarf}${head}</g>${fire}</g>`
+}
+function fgBand() {
+  let g = ''
+  for (let i = 0; i < 26; i++) { const x = i * 66 - 20, h = 28 + (i * 37) % 30; g += `<path d="M${x},${H} C${x+6},${H-h} ${x+22},${H-h-18} ${x+34},${H-h-24} C${x+30},${H-h} ${x+44},${H-16} ${x+56},${H} Z" fill="${v(i%2?'fg':'fg2')}"/>` }
+  return g
+}
+function branch() {
+  let g = `<path d="M-30,24 C60,30 120,66 190,62 C240,60 290,84 330,118 C360,142 392,150 420,148" stroke="${v('trunk')}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M150,64 C160,92 156,112 146,128 M250,74 C268,56 276,42 280,28 M330,118 C328,140 334,160 344,172" stroke="${v('trunk')}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  const pts = [[30,34],[64,44],[96,56],[128,64],[150,96],[146,126],[184,62],[214,64],[246,76],[268,48],[280,28],[300,96],[330,118],[344,170],[364,140],[396,150],[420,146]]
+  g += pts.map(([x,y],i)=>flower(x+(i%2?6:-4), y+(i%3?-8:6), 11 + (i%3)*2, i*31, i%4 ? 'bloom' : 'bloom2')).join('')
+  g += pts.filter((_,i)=>i%3==0).map(([x,y],i)=>`<circle cx="${x+10}" cy="${y+12}" r="4" fill="${v('bloom2')}"/>`).join('')
+  return `<g filter="url(#pc-sh)"><g transform="translate(${W},0) scale(-1,1)">${g}</g></g>`
+}
+
+function farShore() {
+  return sakuraTree(360,568,.7) + conifer(540,560,1.3) + conifer(566,562,1) + sakuraTree(468,568,.95)
+    + hall(640,568,1.4) + sakuraTree(990,566,1.05) + sakuraTree(1090,566,.8) + conifer(930,560,1.2)
+}
+function sakuraCanopy() {
+  // branches first, then many small overlapping blossom clusters hugging them
+  const br = [
+    'M1640,190 C1560,150 1490,124 1410,112 C1310,98 1210,80 1110,58 C1050,46 1000,28 966,6',
+    'M1410,112 C1428,158 1466,190 1530,214', 'M1260,90 C1280,128 1306,154 1330,176', 'M1110,58 C1118,94 1136,120 1160,140',
+    'M1520,140 C1540,100 1560,70 1600,50', 'M1330,100 C1350,60 1380,40 1420,26']
+  let g = br.map((d,i)=>`<path d="${d}" stroke="${v('trunk')}" stroke-width="${i?6:15}" fill="none" stroke-linecap="round"/>`).join('')
+  const seeds = [[980,22],[1030,40],[1080,52],[1120,90],[1150,132],[1170,64],[1220,84],[1250,40],[1280,120],[1320,170],[1300,70],[1360,96],[1400,40],[1420,140],[1450,100],[1480,180],[1520,210],[1500,60],[1550,130],[1580,40],[1600,100],[1600,170],[1560,240],[1440,200],[1360,30],[1200,30]]
+  const cl = seeds.map(([x,y],i)=>[x + (rnd(i)-.5)*20, y + (rnd(i+7)-.5)*20, 26 + rnd(i+3)*20])
+  g += blossomMass(cl)
+  g += cl.filter((_,i)=>i%3===0).map(([x,y,r],i)=>flower(x+r*.6,y+r*.5,9,i*37)).join('')
+  return `<g filter="url(#pc-sh)">${g}</g>`
+}
+function dock() {
+  let g = `<path d="M1000,${H} L1076,836 L1600,818 L1600,${H} Z" fill="${v('wood')}"/>`
+  for (let k = 1; k < 6; k++) { const t = k/6, x0 = 1000+76*t, y0 = H-64*t, y1 = H-82*t
+    g += `<path d="M${x0},${y0} L1600,${y1}" stroke="${v('trunk')}" stroke-width="2.4" opacity=".55"/>`
+    g += `<path d="M${x0+60},${y0-3+ (H-y0)*0} L${x0+260},${y0-9}" stroke="${v('trunk')}" stroke-width=".9" opacity=".3"/>`
+    g += [180, 420, 560].map(dx=>`<circle cx="${x0+dx}" cy="${y0 - (y0-y1)*dx/(1600-x0) - 5}" r="1.6" fill="${v('trunk')}" opacity=".7"/>`).join('') }
+  g += `<path d="M1000,${H} L1076,836" stroke="${v('trunk')}" stroke-width="6"/><rect x="1060" y="836" width="12" height="70" fill="${v('trunk')}"/><rect x="1300" y="828" width="12" height="80" fill="${v('trunk')}"/>`
+  return `<g filter="url(#pc-sh)">${g}</g>`
+}
+const ticks = (pts, c = 'leaf2') => pts.map(([x,y],i)=>`<path d="M${x-4},${y} l2,-6 l2,6 l2,-8 l2,8" stroke="${v(c)}" stroke-width="1.4" fill="none" stroke-linejoin="round" opacity=".8"/>`).join('')
+const shrubs = (pts) => pts.map(([x,y,r])=>`<g filter="url(#pc-sm)"><circle cx="${x}" cy="${y}" r="${r}" fill="${v('leaf2')}"/><circle cx="${x+r*.8}" cy="${y+2}" r="${r*.8}" fill="${v('leaf3')}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.55}" fill="${v('leaf')}"/></g>`).join('')
+const blooms = (pts) => pts.map(([x,y],i)=>`<g transform="translate(${x},${y})"><circle r="2.6" cx="-2.4" fill="${v(i%2?'koi2':'bloom')}"/><circle r="2.6" cx="2.4" fill="${v(i%2?'koi2':'bloom')}"/><circle r="2.6" cy="-2.4" fill="${v(i%2?'koi2':'bloom')}"/><circle r="2.6" cy="2.4" fill="${v(i%2?'koi2':'bloom')}"/><circle r="1.5" fill="${v('gold')}"/></g>`).join('')
+const ripples = (pts) => pts.map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.22}" fill="none" stroke="${v('shimmer')}" stroke-width="1.4"/><ellipse cx="${x}" cy="${y}" rx="${r*1.6}" ry="${r*.34}" fill="none" stroke="${v('shimmer')}" stroke-width="1" opacity=".6"/>`).join('')
+// horizontal water bands drawn over reflections so they break up like real water
+const breakup = (y0, y1) => { let g=''; for (let y=y0, k=0; y<y1; y+=9+(k%3)*3, k++) g += `<path d="M0,${y} L${W},${y}" stroke="${v(k%2?'w1':'w2')}" stroke-width="${2+(k%2)}" stroke-dasharray="${40+k*7%60} ${12+k*5%30}" stroke-dashoffset="${k*37}" opacity=".9"/>`; return g }
+
+function scene() {
+  const SX = 205, SY = 372   // low sun on the left horizon
+  const rays = [-62,-44,-26,-8,10].map((a,i)=>{ const r = a*Math.PI/180, L = 900, w = .05
+    return `<path d="M${SX},${SY} L${SX+Math.cos(r-w)*L},${SY+Math.sin(r-w)*L} L${SX+Math.cos(r+w)*L},${SY+Math.sin(r+w)*L} Z" fill="${v('ring1')}" opacity="${.55 - i*.06}"/>` }).join('')
+  const lake = `M0,574 L${W},570 L${W},${H} L0,${H} Z`
+  return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v('sky1')}"/><stop offset="1" stop-color="${v('sky2')}"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v('w1')}"/><stop offset="1" stop-color="${v('w3')}"/></linearGradient>
+    <radialGradient id="lampGlow"><stop offset="0" stop-color="${v('lamp')}" stop-opacity=".85"/><stop offset="1" stop-color="${v('lamp')}" stop-opacity="0"/></radialGradient>
+    <filter id="pc-sh" x="-10%" y="-10%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="c"/><feDropShadow in="c" dx="0" dy="5" stdDeviation="6" style="flood-color:var(--shadow);flood-opacity:var(--shOp)"/></filter>
+    <filter id="pc-sm" x="-20%" y="-20%" width="140%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="c"/><feDropShadow in="c" dx="1" dy="2.5" stdDeviation="2" style="flood-color:var(--shadow);flood-opacity:var(--shOp)"/></filter>
+    <filter id="pc-fox" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1.2" dy="2.5" stdDeviation="1.6" style="flood-color:var(--shadow);flood-opacity:var(--shOp)"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .55 -.2"/></filter>
+    <clipPath id="lakeClip"><path d="${lake}"/></clipPath>
+  </defs>
+
+  <!-- sky: low sun on the left with fanned paper rays -->
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>
+  ${stars()}
+  <g style="opacity:calc(var(--day))">${rays}</g>
+  ${sheet(`<circle cx="${SX}" cy="${SY}" r="150" fill="${v('ring1')}"/>`)}${sheet(`<circle cx="${SX}" cy="${SY}" r="96" fill="${v('ring2')}"/>`)}
+  ${sheet(`<circle cx="${SX}" cy="${SY}" r="50" fill="${v('sun')}"/><g style="opacity:var(--night)" fill="#e3cf8e"><circle cx="${SX-14}" cy="${SY-10}" r="8"/><circle cx="${SX+14}" cy="${SY+12}" r="6"/></g>`)}
+  <g style="opacity:calc(var(--day) + var(--night)*.3)">${kumo(470,170,230)}${kumo(640,112,150)}${kumo(300,262,150)}</g>
+  ${crane(0,190,.8,0)}${crane(-40,214,.62,0)}${crane(-40,168,.62,0)}
+
+  <!-- far: the peak, centred-left -->
+  ${sheet(land([[0,430],[160,404],[320,436],[480,458],[700,474],[1000,462],[1300,430],[1600,412]],'m1'))}
+  ${sheet(`<path d="M250,520 L640,262 Q690,226 720,224 Q750,226 800,262 L1190,520 Z" fill="${v('m2')}"/>
+    <path d="M720,224 Q750,226 800,262 L1190,520 L870,520 L760,330 Z" fill="${v('m2s')}"/>
+    <path d="M640,262 Q690,226 720,224 Q750,226 800,262 L884,320 L852,314 L866,352 L828,332 L822,376 L796,342 L782,394 L762,346 L744,402 L726,350 L706,396 L692,346 L668,384 L662,336 L634,362 L630,322 L598,336 Z" fill="${v('snow')}"/>
+    <path d="M690,410 L640,520 M760,420 L790,520 M820,400 L900,520 M600,420 L520,520 M560,460 L470,520 M880,430 L1000,520 M948,440 L1080,520" stroke="${v('m2s')}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M720,224 Q750,226 800,262 L884,320 L852,314 L866,352 L828,332 L822,376 L796,342 L782,394 L762,346 L744,402 L740,300 Z" fill="${v('m2s')}" opacity=".3"/>
+    <path d="M720,230 L716,300 L706,392 M720,230 L742,320 L762,346 M700,240 L668,300 L662,336 M744,236 L800,300 L822,376" stroke="${v('m2s')}" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>`)}
+  <path d="${smooth(wave(506,9,260))} L${W},548 L0,548 Z" fill="${v('mist')}"/>
+
+  <!-- middle: forested hills right, low hills left -->
+  ${sheet(land([[0,520],[140,486],[300,478],[460,504],[620,540],[760,560]],'h1') + [[60,500],[100,494],[240,484],[280,486]].map(([x,y],i)=>conifer(x,y,1+(i%2)*.3)).join('') + shrubs([[180,500,10],[380,500,9],[520,522,8]]) + ticks([[140,510],[220,500],[330,496],[440,512],[600,548],[60,526]]))}
+  ${sheet(land([[780,566],[880,488],[1000,444],[1130,410],[1260,392],[1420,398],[1600,378]],'m3') + [[900,488],[940,470],[980,452],[1020,446],[1060,430],[1100,420],[1150,410],[1200,400],[1250,394],[1300,396],[1350,398],[1400,398],[1460,392],[1520,386],[1570,382]].map(([x,y],i)=>conifer(x,y+4,1.3+(i%3)*.3)).join(''))}
+  ${sheet(land([[860,566],[960,520],[1060,500],[1180,486],[1320,490],[1460,476],[1600,470]],'h1') + [[960,522],[1010,510],[1070,500],[1120,494],[1240,488],[1290,490],[1400,482],[1450,478],[1540,474]].map(([x,y],i)=>conifer(x,y+4,1.5+(i%2)*.4)).join('') + shrubs([[900,548,9],[1180,500,10]]) + ticks([[1000,540],[1100,520],[1300,510],[1500,500]]))}
+
+  <!-- far shore: shrine flanked by sakura -->
+  ${sheet(land([[0,574],[400,568],[800,570],[1200,566],[1600,570]],'h2') + farShore())}
+
+  <!-- the lake: calm mirror with reflections -->
+  <path d="${lake}" fill="url(#lake)"/>
+  <g clip-path="url(#lakeClip)">
+    <g transform="translate(0,1144) scale(1,-1)" opacity=".28">${farShore()}</g>
+    <g transform="translate(860,620) scale(1.05,-1.05)" opacity=".3">${TORII}</g>
+    <g transform="translate(${SX},0)" fill="${v('sun')}" opacity=".45">${[[600,70],[630,52],[664,40],[702,28]].map(([y,w],i)=>`<rect class="twinkle" style="animation-delay:${i*.6}s" x="${-w/2}" y="${y}" width="${w}" height="3" rx="1.5"/>`).join('')}</g>
+    ${breakup(586, 900)}
+    <g stroke="${v('shimmer')}" stroke-width="2" stroke-linecap="round">${[[420,610,70],[1000,604,90],[560,660,60],[1150,650,70],[760,700,80],[440,744,60],[900,780,70]].map(([x,y,w],i)=>`<line class="twinkle" style="animation-delay:${i*.6}s" x1="${x}" y1="${y}" x2="${x+w}" y2="${y}"/>`).join('')}</g>
+  </g>
+  ${ripples([[826,620,20],[894,620,20],[1110,614,26],[640,822,30],[560,862,40]])}
+  ${torii(860,620,1.05)}
+  ${floater(700,690,0)}${floater(1000,720,-2)}
+  ${rock(1110,612,.8)}${rock(1160,620,.5)}${rock(640,820,1.3)}${rock(560,860,1.6)}${rock(760,872,.8)}
+
+  <!-- front left: bamboo edge, tall lit lantern, the fox on a mossy rock -->
+  <g transform="translate(-14,${H}) scale(2.7)">${bamboo(0,0,4)}</g>
+  ${sheet(land([[0,740],[90,730],[200,744],[250,770],[262,H]],'h3'))}
+  ${stoneLantern(110,742,3.2)}
+  ${sheet(`<path d="M110,${H} C116,790 170,724 270,706 C370,690 480,704 540,744 C580,772 600,830 606,${H} Z" fill="${v('rock2')}"/>
+    <path d="M150,${H} C160,800 200,752 270,734 C340,718 420,722 470,744 C420,742 360,744 300,756 C230,772 190,820 180,${H} Z" fill="${v('rock')}" opacity=".7"/>
+    <path d="M140,770 C180,722 260,704 330,702 C420,700 494,716 536,748 C476,738 404,732 330,736 C252,740 192,754 140,770 Z" fill="${v('leaf2')}"/>
+    <path d="M170,752 C214,720 280,710 340,710 C410,710 466,720 500,736 C440,728 380,726 320,730 C260,734 210,742 170,752 Z" fill="${v('leaf')}"/>`
+    + `<path d="M300,790 L320,812 L314,836 M420,770 L436,790 M220,840 L240,860" stroke="${v('rock2')}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>` + ticks([[190,744],[250,724],[420,716],[470,726],[520,742]]) + blooms([[230,740],[470,730],[520,746],[200,756]]) + tuft(200,748,1) + tuft(500,744,.9,'leaf2'))}
+  ${fox(338,714,1.25)}
+
+  <!-- front right: dock, bamboo edge, sakura canopy -->
+  ${dock()}
+  <g transform="translate(1530,${H}) scale(2.7)">${bamboo(0,0,3)}</g>
+  ${sakuraCanopy()}
+  <rect width="${W}" height="${H}" filter="url(#grain)" style="mix-blend-mode:multiply" opacity=".4"/>
+</svg>`
+}
+
+const CARD = `<div class="card"><div class="tabs"><span class="on"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M2 11 22 3l-7 19-3-8-10-3Zm10 3 2 5 4-12-6 7Z"/></svg> Send</span><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16"/></svg> Receive</span></div>
+  <h3>What should Myobu carry?</h3><p>Hand off files or a note. Myobu gives you a short code to pass on, and it fades on its own.</p>
+  <div class="drop"><span class="ic"><svg viewBox="0 0 24 24" width="1.9em" height="1.9em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17 18"/><path d="M12 12v7m0-7-3 3m3-3 3 3"/></svg></span>Hand Myobu a file<small>Drop it here, browse, or paste · up to 100 MB</small></div>
+  <div class="row"><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg> Fades after · 1 day</span><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Own passphrase</span></div>
+  <button type="button"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M2 11 22 3l-7 19-3-8-10-3Zm10 3 2 5 4-12-6 7Z"/></svg> Send it off</button></div>`
+const BRAND = `<div class="brand"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="M2 4.5Q12 2.5 22 4.5V7H2Z"/><rect x="4" y="9" width="16" height="2.2"/><rect x="6" y="7" width="2.4" height="14"/><rect x="15.6" y="7" width="2.4" height="14"/><rect x="10.9" y="7" width="2.2" height="2"/></svg></i><div>Myobu<small>hand to hand</small></div></div>`
+const PETALS = `<div class="petals">${[6,14,23,31,40,48,57,66,74,83,91].map((l,i)=>`<i style="left:${l}%;animation-duration:${14+i%5*3}s;animation-delay:${-i*2.3}s"></i>`).join('')}</div>`
+const FLIES = `<div class="flies">${[[12,70],[22,60],[30,78],[44,64],[52,58],[60,74],[36,52],[8,58],[48,82]].map(([l,t],i)=>`<i style="left:${l}%;top:${t}%;animation-delay:${-i*.8}s;animation-duration:${5+i%4}s"></i>`).join('')}</div>`
+document.getElementById('frame').innerHTML = scene() + PETALS + FLIES + BRAND + CARD
+
+const setT = t => { document.body.dataset.t = t; document.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t))) }
+document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => setT(b.dataset.t)))
+setT(new URLSearchParams(location.search).get('t') || 'day')
+</script>
+</body>
+</html>

@@ -1,11 +1,14 @@
 'use client'
 
 /**
- * Myobu the fox: the cliff it sits on, the animated SVG, its mood caption and
- * the "Pet Myobu" button. Animations are driven imperatively through refs for
- * performance; mood state lives in useMascot().
+ * Myobu the fox, cut from paper: the animated SVG, its mood caption and the
+ * "Pet Myobu" button. On wide screens it is drawn in the scenery's 1600×900
+ * coordinates so it sits on the mossy rock in Scenery; on small screens it gets
+ * its own frame with a copy of the rock. Animations are driven imperatively
+ * through refs for performance; mood state lives in useMascot().
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SCENE_FIT, SCENE_VIEWBOX } from './Scenery'
 
 export type Mascot =
   | 'idle' | 'ready' | 'carrying' | 'success' | 'arrived' | 'sleepy' | 'eating'
@@ -65,6 +68,20 @@ const sa = (el: El, a: string) => { if (el) el.style.animation = a || 'none' }
 const st = (el: El, t: string) => { if (el) el.style.transform = t || 'none' }
 const so = (el: El, o: number) => { if (el) el.style.opacity = String(o) }
 const fb = { transformBox: 'fill-box' } as React.CSSProperties
+/** paper-cut drop shadow on each piece of the fox */
+const PAPER = 'url(#fox-paper)'
+
+/** ≥640px the fox shares the scene's full-window coordinates; below that it gets its own little frame. */
+function useWide() {
+  const [wide, setWide] = useState(true)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)')
+    const on = () => setWide(mq.matches)
+    on(); mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return wide
+}
 
 export default function Fox({ mascot, setMascot, spirit = false }: {
   mascot: Mascot; setMascot: (m: Mascot) => void; spirit?: boolean
@@ -83,6 +100,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
   const headBase = useRef('none')
   const raf = useRef<number | null>(null)
   const petT = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wide = useWide()
 
   const apply = useCallback((s: Mascot) => {
     const earsF = () => {
@@ -157,7 +175,8 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
 
   useEffect(() => {
     const v = spirit ? '1' : '0'
-    ;[glowEyesR, glowTailR, glowBodyR, glowPartsR, fireR].forEach(r => { if (r.current) r.current.style.opacity = v })
+    ;[glowEyesR, glowTailR, glowBodyR, glowPartsR].forEach(r => { if (r.current) r.current.style.opacity = v })
+    if (fireR.current) fireR.current.style.opacity = spirit ? '1' : 'var(--pc-night)'
     if (stateR.current) {
       stateR.current.style.filter = spirit
         ? 'saturate(.22) brightness(1.32) hue-rotate(8deg) drop-shadow(0 0 9px rgba(140,205,250,.7)) drop-shadow(0 0 24px rgba(175,225,255,.5))'
@@ -209,53 +228,66 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
   }, [apply, setMascot])
 
   return (
-    <div className="pointer-events-none relative z-[2] mx-auto -mb-[26px] mt-1.5 aspect-[360/250] w-[360px] max-w-[94vw] overflow-hidden sm:absolute sm:bottom-0 sm:left-0 sm:m-0 sm:aspect-auto sm:h-[600px] sm:w-[620px] sm:max-w-[80vw] sm:overflow-visible">
-      <svg aria-hidden="true" viewBox="0 0 620 600" preserveAspectRatio="xMinYMax slice" className="block h-auto w-full overflow-visible sm:absolute sm:inset-0 sm:h-full">
-        {/* valley mist */}
-        <ellipse cx="500" cy="528" rx="260" ry="80" fill="var(--mist)" opacity="0.5" />
-        <ellipse cx="430" cy="560" rx="200" ry="60" fill="var(--mist)" opacity="0.6" />
-        {/* cliff */}
-        <polygon points="0,332 168,332 146,474 0,492" fill="var(--rock1)" />
-        <polygon points="168,332 312,350 292,504 150,476" fill="var(--rock1)" />
-        <polygon points="312,350 404,344 384,520 332,566 292,504" fill="var(--rock2)" />
-        <polygon points="380,366 404,344 388,548 360,544" fill="var(--rock3)" />
-        <polygon points="0,492 150,476 150,566 112,600 0,600" fill="var(--rock2)" />
-        <polygon points="150,476 292,504 332,566 256,600 150,566" fill="var(--rock3)" />
-        <polygon points="0,594 112,600 150,566 256,600 332,566 372,598 372,600 0,600" fill="var(--rock3)" />
-        {/* grass cap */}
-        <polygon points="0,318 168,316 312,332 404,326 398,346 312,350 168,332 0,332" fill="var(--foliage)" />
-        <polygon points="0,300 124,280 258,286 372,318 404,326 312,332 168,316 0,318" fill="var(--hill2)" />
-        <polygon points="156,288 162,266 168,288" fill="var(--hill2)" />
-        <polygon points="208,292 214,270 220,292" fill="var(--foliage)" />
-        <polygon points="300,302 306,282 312,302" fill="var(--foliage)" />
-        <polygon points="346,312 352,294 358,312" fill="var(--hill2)" />
-        <rect x="96" y="270" width="6" height="12" rx="2" fill="#efe6d2" />
-        <polygon points="89,272 109,272 99,260" fill="#c06a4a" />
-        <circle cx="95" cy="267" r="1.6" fill="#f7efe0" />
-        <circle cx="103" cy="269" r="1.4" fill="#f7efe0" />
-        <ellipse cx="256" cy="302" rx="92" ry="15" fill="rgba(74,65,51,.18)" />
+    <div className="pointer-events-none relative z-[2] mx-auto -mb-2 mt-0 aspect-[19/16] w-[210px] max-w-[60vw] overflow-hidden sm:absolute sm:overflow-visible sm:inset-0 sm:m-0 sm:aspect-auto sm:w-auto sm:max-w-none">
+      <svg
+        aria-hidden="true"
+        viewBox={wide ? SCENE_VIEWBOX : '150 440 380 320'}
+        preserveAspectRatio={wide ? SCENE_FIT : 'xMidYMax meet'}
+        className="absolute inset-0 block h-full w-full overflow-visible"
+      >
+        <defs>
+          <filter id="fox-paper" x="-20%" y="-20%" width="140%" height="150%">
+            <feDropShadow dx="1.2" dy="2.5" stdDeviation="1.6" style={{ floodColor: 'var(--pc-shadow)', floodOpacity: 'var(--pc-shOp)' } as React.CSSProperties} />
+          </filter>
+          <filter id="h2h-sglow" x="-180%" y="-180%" width="460%" height="460%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        {/* small screens: the mossy rock the fox sits on (on wide screens it's part of the scene) */}
+        {!wide && (
+          <g>
+            <path d="M110,900 C116,790 170,724 270,706 C370,690 480,704 540,744 C580,772 600,830 606,900 Z" fill="var(--pc-rock2)" />
+            <path d="M140,770 C180,722 260,704 330,702 C420,700 494,716 536,748 C476,738 404,732 330,736 C252,740 192,754 140,770 Z" fill="var(--pc-leaf2)" />
+            <path d="M170,752 C214,720 280,710 340,710 C410,710 466,720 500,736 C440,728 380,726 320,730 C260,734 210,742 170,752 Z" fill="var(--pc-leaf)" />
+          </g>
+        )}
 
         {/* FOX (tap target for touch; keyboard users use the Pet button) */}
-        <g onClick={onPet} transform="translate(126,80)" style={{ pointerEvents: 'auto', cursor: 'pointer' }}>
+        <g onClick={onPet} transform="translate(338,714) scale(1.25) translate(-130,-222)" style={{ pointerEvents: 'auto', cursor: 'pointer' }}>
           <g ref={floatR}>
             <g ref={stateR} style={{ ...fb, transformOrigin: '50% 100%' }}>
               <g ref={tailR} style={{ ...fb, transformOrigin: '8% 96%' }}>
-                <polygon points="158,150 214,150 226,108 168,132" fill="#d98f54" />
-                <polygon points="168,132 226,108 220,82 182,110" fill="#c87a45" />
-                <polygon points="182,110 220,82 200,64 178,96" fill="#f3ead8" />
-                <polygon points="158,150 168,132 182,170" fill="#c87a45" />
+                <g filter={PAPER}>
+                  <polygon points="158,150 214,150 226,108 168,132" fill="#d98f54" />
+                  <polygon points="168,132 226,108 220,82 182,110" fill="#c87a45" />
+                  <polygon points="182,110 220,82 200,64 178,96" fill="#f3ead8" />
+                  <polygon points="158,150 168,132 182,170" fill="#c87a45" />
+                  <path d="M200,64 l4,6 l3,-4 l2,7 l4,-3 M186,104 l5,2" stroke="#e9dcc2" strokeWidth="1.2" fill="none" />
+                </g>
                 <g ref={glowTailR} style={{ opacity: 0 }}>
                   <ellipse cx="196" cy="84" rx="15" ry="11" fill="#b6e6ff" filter="url(#h2h-sglow)" opacity="0.62" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite', animationDelay: '.9s' }} />
                 </g>
               </g>
               <g ref={bodyR} style={{ ...fb, transformOrigin: '50% 92%' }}>
-                <polygon points="96,124 164,124 178,212 82,212" fill="#d98f54" />
-                <polygon points="96,124 130,118 164,124 130,150" fill="#e3a86b" />
-                <polygon points="116,132 144,132 152,212 108,212" fill="#f3ead8" />
-                <polygon points="86,168 104,168 100,214 80,214" fill="#c87a45" />
-                <polygon points="156,168 174,168 180,214 160,214" fill="#c87a45" />
-                <polygon points="98,206 122,206 120,222 96,222" fill="#f3ead8" />
-                <polygon points="138,206 162,206 164,222 140,222" fill="#f3ead8" />
+                <g filter={PAPER}>
+                  <polygon points="96,124 164,124 178,212 82,212" fill="#d98f54" />
+                  <polygon points="96,124 130,118 164,124 130,150" fill="#e3a86b" />
+                  <polygon points="116,132 144,132 152,212 108,212" fill="#f3ead8" />
+                  <path d="M116,150 l4,4 l-3,4 l4,4 M144,150 l-4,4 l3,4 l-4,4 M124,184 l3,4 l3,-4 l3,4" stroke="#e9dcc2" strokeWidth="1.3" fill="none" />
+                  <polygon points="86,168 104,168 100,214 80,214" fill="#c87a45" />
+                  <polygon points="156,168 174,168 180,214 160,214" fill="#c87a45" />
+                  <polygon points="98,206 122,206 120,222 96,222" fill="#3a2e26" />
+                  <polygon points="138,206 162,206 164,222 140,222" fill="#3a2e26" />
+                  <path d="M103,222 v-5 M110,222 v-5 M145,222 v-5 M152,222 v-5" stroke="#5a4a3e" strokeWidth="1.2" />
+                </g>
+                {/* red shrine bandana with a torii mark and a little bell */}
+                <g filter={PAPER}>
+                  <polygon points="98,128 162,128 152,144 130,170 108,144" fill="var(--pc-bib)" />
+                  <polygon points="98,128 162,128 158,135 102,135" fill="var(--pc-vermilion2)" />
+                  <path d="M124,146 h12 M125,149 h10 M126.5,149 v7 M133.5,149 v7" stroke="#fff3e0" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="130" cy="170" r="3" fill="var(--pc-gold)" />
+                </g>
                 <g ref={glowBodyR} style={{ opacity: 0 }}>
                   <ellipse cx="130" cy="172" rx="13" ry="19" fill="#7ec8f5" filter="url(#h2h-sglow)" opacity="0.42" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite' }} />
                   <ellipse cx="109" cy="216" rx="10" ry="6" fill="#b6e6ff" filter="url(#h2h-sglow)" opacity="0.6" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite', animationDelay: '1.1s' }} />
@@ -272,21 +304,31 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
               </g>
               <g ref={headR} style={{ ...fb, transformOrigin: '50% 96%' }}>
                 <g ref={earLR} style={{ ...fb, transformOrigin: '60% 100%' }}>
-                  <polygon points="92,88 76,28 124,66" fill="#c87a45" />
-                  <polygon points="98,82 86,44 118,66" fill="#5b6b8c" />
+                  <g filter={PAPER}>
+                    <polygon points="92,88 76,28 124,66" fill="#c87a45" />
+                    <polygon points="98,82 86,44 118,66" fill="#4a3a32" />
+                    <polygon points="100,78 90,52 112,70" fill="#f3ead8" />
+                  </g>
                 </g>
                 <g ref={earRR} style={{ ...fb, transformOrigin: '40% 100%' }}>
-                  <polygon points="168,88 184,28 136,66" fill="#c87a45" />
-                  <polygon points="162,82 174,44 142,66" fill="#5b6b8c" />
+                  <g filter={PAPER}>
+                    <polygon points="168,88 184,28 136,66" fill="#c87a45" />
+                    <polygon points="162,82 174,44 142,66" fill="#4a3a32" />
+                    <polygon points="160,78 170,52 148,70" fill="#f3ead8" />
+                  </g>
                 </g>
-                <polygon points="98,70 130,56 162,70 170,100 90,100" fill="#d98f54" />
-                <polygon points="98,70 130,56 162,70 130,94" fill="#e3a86b" />
-                <polygon points="90,100 76,116 116,128 110,102" fill="#f3ead8" />
-                <polygon points="170,100 184,116 144,128 150,102" fill="#f3ead8" />
-                <polygon points="106,102 130,142 154,102 130,120" fill="#f7f0e0" />
-                <polygon points="106,102 130,120 154,102" fill="#e9dcc2" />
+                <g filter={PAPER}>
+                  <polygon points="98,70 130,56 162,70 170,100 90,100" fill="#d98f54" />
+                  <polygon points="98,70 130,56 162,70 130,94" fill="#e3a86b" />
+                  <path d="M122,64 l-4,-8 M138,64 l4,-8" stroke="var(--pc-vermilion)" strokeWidth="2.6" strokeLinecap="round" />
+                  <polygon points="90,100 76,116 116,128 110,102" fill="#f3ead8" />
+                  <polygon points="170,100 184,116 144,128 150,102" fill="#f3ead8" />
+                  <path d="M76,116 l5,-2 l-1,5 l5,-1 M184,116 l-5,-2 l1,5 l-5,-1" stroke="#f3ead8" strokeWidth="2" fill="none" strokeLinejoin="round" />
+                  <polygon points="106,102 130,142 154,102 130,120" fill="#f7f0e0" />
+                  <polygon points="106,102 130,120 154,102" fill="#e9dcc2" />
+                </g>
                 <g ref={gazeR} style={fb}>
-                  <polygon points="123,126 137,126 130,138" fill="#4a4133" />
+                  <polygon points="123,126 137,126 130,138" fill="#3a3328" />
                   <g ref={eyesR} style={{ ...fb, transformOrigin: '50% 50%' }}>
                     <polygon points="108,100 121,97 119,109 107,107" fill="#3a3328" />
                     <polygon points="152,100 139,97 141,109 153,107" fill="#3a3328" />
@@ -321,7 +363,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                 </g>
               </g>
             </g>
-            <g ref={fireR} style={{ opacity: 0 }}>
+            <g ref={fireR} style={{ opacity: 'var(--pc-night)', transition: 'opacity .6s ease' }}>
               <g style={{ ...fb, transformOrigin: '50% 100%', animation: 'h2h-foxfire 3.4s ease-in-out infinite' }}>
                 <path d="M62,66 C72,54 73,44 62,30 C51,44 52,54 62,66 Z" fill="#8fd2f5" filter="url(#h2h-sglow)" opacity="0.85" />
                 <path d="M62,62 C68,53 69,46 62,38 C55,46 56,53 62,62 Z" fill="#e8fbff" />
@@ -347,13 +389,13 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
       </svg>
 
       {/* caption + pet button (desktop) */}
-      <p aria-hidden="true" className="pointer-events-none absolute left-[22px] top-[54px] hidden max-w-[188px] font-display text-[13.5px] leading-[1.35] tracking-[.2px] text-soft [text-shadow:0_1px_2px_var(--parch)] sm:block">
+      <p aria-hidden="true" className="pointer-events-none absolute left-[30px] top-[112px] hidden max-w-[200px] font-display text-[13.5px] leading-[1.35] tracking-[.2px] text-soft [text-shadow:0_1px_2px_var(--parch)] sm:block">
         {CAPTIONS[mascot]}
       </p>
       <button
         type="button"
         onClick={onPet}
-        className="pointer-events-auto absolute left-[22px] top-[104px] hidden cursor-pointer items-center gap-[7px] rounded-[13px] border border-line bg-parch px-3.5 py-2 font-display text-[13px] font-semibold text-ink shadow-chip transition hover:-translate-y-px sm:flex"
+        className="pc-paper pointer-events-auto absolute left-[30px] top-[160px] hidden cursor-pointer items-center gap-[7px] rounded-[13px] border border-line bg-parch px-3.5 py-2 font-display text-[13px] font-semibold text-ink shadow-chip transition hover:-translate-y-px sm:flex"
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none">
           <ellipse cx="12" cy="15.5" rx="5" ry="4" fill="#d98f54" />

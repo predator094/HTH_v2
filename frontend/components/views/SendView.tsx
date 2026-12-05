@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { uploadShare, createTextShare, formatBytes, type ShareResult } from '@/lib/api'
 import { friendlyError, isTyping } from '@/lib/client'
-import { Button, ErrorText, FileRow, Heading, Kbd, Lede, ProgressBar, TabPanel, Tabs, TextArea, TextField, cx } from '../ui'
+import { Button, ErrorText, FileRow, Heading, Icon, Kbd, Lede, ProgressBar, TabPanel, Tabs, TextArea, TextField, cx } from '../ui'
 import type { Mascot } from '../Fox'
 
 type Tab    = 'files' | 'text'
@@ -87,13 +87,13 @@ export default function SendView({ active = true, setMascot, onSent }: {
   useEffect(() => { if (usePass) passInput.current?.focus() }, [usePass])
 
   return (
-    <div className="animate-viewin px-[30px] pb-7 pt-[30px] max-sm:px-5">
+    <div className="animate-viewin px-[30px] pb-7 pt-5 max-sm:px-5 short:pb-5 short:pt-3">
       <Heading className="text-[25px]">What should Myobu carry?</Heading>
-      <Lede>Hand off files or a note. Myobu gives you a short code to pass on — no accounts, and it fades on its own.</Lede>
+      <Lede className="short:mb-4">Hand off files or a note. Myobu gives you a short code to pass on — no accounts, and it fades on its own.</Lede>
 
       <Tabs
         idBase="send" label="What to send" value={tab} onChange={v => { setTab(v); setError('') }} className="mb-[18px]"
-        items={[{ value: 'files', label: 'Files' }, { value: 'text', label: 'Text' }]}
+        items={[{ value: 'files', label: <><Icon name="file" /> Files</> }, { value: 'text', label: <><Icon name="note" /> Text</> }]}
       />
 
       <TabPanel idBase="send" active={tab}>
@@ -107,14 +107,11 @@ export default function SendView({ active = true, setMascot, onSent }: {
               onDrop={e => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); setMascot('idle') }}
               disabled={sending}
               className={cx(
-                'flex w-full cursor-pointer flex-col items-center justify-center rounded-[18px] border-2 border-dashed px-[18px] py-[26px] text-center transition-all duration-200',
-                drag ? 'scale-[1.01] border-ember-400 bg-ember-400/10' : 'border-moss-400/40 bg-moss-400/[.06] hover:border-moss-400/70',
+                'flex w-full cursor-pointer flex-col items-center justify-center rounded-[18px] border-2 border-dashed px-[18px] py-[26px] text-center transition-all duration-200 short:py-4',
+                drag ? 'scale-[1.01] border-ember-500 bg-ember-400/15' : 'border-line bg-[var(--chip)] hover:border-soft/60',
               )}
             >
-              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" className="mb-2">
-                <path d="M12 16V6m0 0l-4 4m4-4l4 4" stroke="#d98f54" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M5 19h14" stroke="#caa86a" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+              <Icon name="upload" size={34} className="mb-1.5 text-soft" />
               <span className="font-display text-[15.5px] text-ink">{files.length ? 'Add another file' : 'Hand Myobu a file'}</span>
               <span className="mt-1 text-[12.5px] text-soft">
 <span className="sm:hidden">Tap to choose files · up to 100 MB total</span>
@@ -165,7 +162,8 @@ export default function SendView({ active = true, setMascot, onSent }: {
 
       {/* options */}
       <div className="mt-4 flex flex-wrap gap-2.5">
-        <label className="flex flex-[1_1_150px] items-center gap-2 rounded-[13px] bg-moss-400/10 py-[5px] pl-[13px] pr-1.5">
+        <label className="flex flex-[1_1_150px] items-center gap-2 rounded-[13px] bg-[var(--chip)] py-[5px] pl-[13px] pr-1.5 shadow-[0_2px_4px_rgba(0,0,0,.08)]">
+          <Icon name="calendar" className="text-soft" />
           <span className="text-[13px] text-soft">Fades after</span>
           <select
             value={expiry} onChange={e => setExpiry(e.target.value as Expiry)} disabled={sending}
@@ -183,13 +181,10 @@ export default function SendView({ active = true, setMascot, onSent }: {
           disabled={sending}
           className={cx(
             'flex flex-none cursor-pointer items-center gap-[7px] rounded-[13px] border-[1.5px] px-[13px] py-[7px] font-display text-[13px] font-semibold transition-all duration-200',
-            usePass ? 'border-dusk-500/50 bg-dusk-500/[.12] text-ink' : 'border-line bg-parch text-soft hover:text-ink',
+            usePass ? 'border-ember-500/50 bg-ember-400/[.16] text-ink' : 'border-transparent bg-[var(--chip)] text-soft shadow-[0_2px_4px_rgba(0,0,0,.08)] hover:text-ink',
           )}
         >
-          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Icon name="lock" size={14} />
           {usePass ? 'Own passphrase: on' : 'Use my own passphrase'}
         </button>
       </div>
@@ -221,9 +216,9 @@ export default function SendView({ active = true, setMascot, onSent }: {
       {!sending && (
         <>
           <Button size="lg" block className="mt-[18px]" onClick={send} disabled={!canSend}>
-            Send it off
+            <Icon name="send" /> Send it off
           </Button>
-          <p className="mt-2 hidden text-center text-[11.5px] text-soft sm:block">
+          <p className="mt-2 hidden text-center text-[11.5px] text-soft sm:block short:hidden">
             or press <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd>
           </p>
         </>

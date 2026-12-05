@@ -12,6 +12,7 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: { short: { raw: '(min-width: 640px) and (max-height: 760px)' } },
       colors: {
         ink:    'var(--ink)',
         soft:   'var(--soft)',

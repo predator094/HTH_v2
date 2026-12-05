@@ -5,38 +5,69 @@
 /* ── Theme tokens (time of day) ──────────────────────────────────────────────
    Set on <html data-theme="…"> by the inline script in layout.tsx so every
    page (home + share) renders in the visitor's chosen time of day with no
-   flash. Text colours are tuned for WCAG AA (≥4.5:1) on --parch. */
+   flash. UI text colours are tuned for WCAG AA (≥4.5:1) on --parch and --chip.
+   --pc-* tokens colour the paper-cut scenery (components/sceneArt.ts). */
 :root,
 [data-theme='day'] {
-  --bg1:#f7efdd; --bg2:#e7d9bd; --parch:#fdf8ee; --ink:#4a4133; --soft:#75684f;
-  --line:rgba(74,65,51,.12); --hill1:#cdd0a0; --hill2:#aebb83; --hill3:#8a9c62;
-  --tree:#6f8350; --tree2:#5b6f43; --foliage:#7d8e5b; --sun:rgba(247,224,170,.7);
-  --rock1:#c9b79a; --rock2:#ad9a7c; --rock3:#8b7960; --mist:rgba(253,248,238,.6);
-  --t-day:1; --t-dusk:0; --t-night:0; --sundisc:#ffe2a0; --mtn:#d9d7bb;
-  --danger:#a83e3e; --ember-ink:#9a5534; --moss-ink:#53653c;
-  --field:rgba(255,255,255,.55); --ring:#a85b3b;
+  --bg1:#f7eedb; --bg2:#ecd6ae; --parch:#fbf5e8; --paper2:#efe3c9; --paper3:#e0cfac; --chip:#f1e7d1;
+  --ink:#3d362b; --soft:#6a5e4a; --line:rgba(61,54,43,.18); --accent:#b8472f; --accent2:#8e3322;
+  --danger:#a83e3e; --ember-ink:#9a4a2c; --moss-ink:#53653c; --field:rgba(255,255,255,.6); --ring:#a8402a;
   color-scheme: light;
+  --pc-sky1:#f7eedb; --pc-sky2:#ecd6ae; --pc-ring1:rgba(250,226,176,.55); --pc-ring2:rgba(247,208,146,.55);
+  --pc-ring3:rgba(244,190,118,.6); --pc-sun:#f0a45a; --pc-cloud:#fffaf0; --pc-cloud2:#f1e3c6; --pc-crane:#fffaf0;
+  --pc-m1:#dadccb; --pc-m2:#c5d0c1; --pc-m2s:#b3c1b1; --pc-snow:#fffdf6; --pc-m3:#afbe99;
+  --pc-mist:rgba(255,250,240,.75); --pc-h1:#a1b37b; --pc-h2:#8fa364; --pc-h3:#7c914f; --pc-w1:#cadfd5;
+  --pc-w2:#b4d0c5; --pc-w3:#9ec0b4; --pc-w4:#89aea2; --pc-shimmer:rgba(255,255,255,.8); --pc-vermilion:#cc5538;
+  --pc-vermilion2:#a8402a; --pc-roof:#38433a; --pc-wall:#f8f0de; --pc-stone:#cbbfa4; --pc-stone2:#a09379;
+  --pc-lamp:#ffd68c; --pc-lit:0; --pc-trunk:#6a523d; --pc-bloom:#f8d0d5; --pc-bloom2:#eda9b4;
+  --pc-bloom3:#d9879a; --pc-leaf:#93a85e; --pc-leaf2:#778c4b; --pc-leaf3:#607541; --pc-bamboo:#9db26b;
+  --pc-bamboo2:#7f9652; --pc-grass:#8c9a58; --pc-plume:#efe3c6; --pc-ema:#e9d3a3; --pc-wood:#d8b98a;
+  --pc-gold:#e0b25a; --pc-fg:#4f6538; --pc-fg2:#3e5230; --pc-rock:#bcb09a; --pc-rock2:#978a73; --pc-koi:#ee7d3f;
+  --pc-koi2:#fff6e8; --pc-lotus:#f5bcc6; --pc-shadow:#3c2d19; --pc-shOp:.3; --pc-hl:rgba(255,255,255,.5);
+  --pc-night:0; --pc-day:1; --pc-fox:#e07b3c; --pc-fox2:#c9652d; --pc-fox3:#a84d22; --pc-foxCream:#fbf1dc;
+  --pc-foxDark:#3a2a22; --pc-bib:#c9473a;
 }
 [data-theme='dusk'] {
-  --bg1:#f6d9b4; --bg2:#d99a6a; --parch:#fbf1e0; --ink:#4a382c; --soft:#765a40;
-  --line:rgba(74,56,44,.14); --hill1:#ecc89a; --hill2:#d9a673; --hill3:#bd8155;
-  --tree:#9c6f49; --tree2:#7e5838; --foliage:#b07e52; --sun:rgba(255,212,150,.78);
-  --rock1:#cda980; --rock2:#b58e66; --rock3:#946f4d; --mist:rgba(251,241,224,.5);
-  --t-day:0; --t-dusk:1; --t-night:0; --sundisc:#ff9a52; --mtn:#e7c29c;
-  --danger:#a33838; --ember-ink:#8e4a2c; --moss-ink:#4c5c36;
-  --field:rgba(255,255,255,.55); --ring:#8e4a2c;
+  --bg1:#fbd8aa; --bg2:#ea875c; --parch:#fcefdf; --paper2:#f3d6b5; --paper3:#e3b58a; --chip:#f6e1c6;
+  --ink:#45291f; --soft:#7d5640; --line:rgba(69,41,31,.2); --accent:#b63d28; --accent2:#8a2c1c;
+  --danger:#a33838; --ember-ink:#8e3a22; --moss-ink:#4c5c36; --field:rgba(255,255,255,.55); --ring:#8a2c1c;
   color-scheme: light;
+  --pc-sky1:#fbd8aa; --pc-sky2:#ea875c; --pc-ring1:rgba(255,204,146,.5); --pc-ring2:rgba(250,164,104,.5);
+  --pc-ring3:rgba(240,124,74,.55); --pc-sun:#e2553a; --pc-cloud:#ffe0c0; --pc-cloud2:#f4bb95; --pc-crane:#fff0dc;
+  --pc-m1:#ebb491; --pc-m2:#da987a; --pc-m2s:#c98466; --pc-snow:#fde4cf; --pc-m3:#c98b63;
+  --pc-mist:rgba(255,226,196,.6); --pc-h1:#ba7b4d; --pc-h2:#a6683f; --pc-h3:#8e5533; --pc-w1:#f1b88d;
+  --pc-w2:#e3a07a; --pc-w3:#cf8766; --pc-w4:#b46e52; --pc-shimmer:rgba(255,232,196,.85); --pc-vermilion:#c0442c;
+  --pc-vermilion2:#96321f; --pc-roof:#45291f; --pc-wall:#f8ddc0; --pc-stone:#caa17d; --pc-stone2:#97704f;
+  --pc-lamp:#ffc469; --pc-lit:.85; --pc-trunk:#5a3726; --pc-bloom:#f09058; --pc-bloom2:#da623b;
+  --pc-bloom3:#b6452a; --pc-leaf:#b27b3f; --pc-leaf2:#946031; --pc-leaf3:#784b27; --pc-bamboo:#b0874c;
+  --pc-bamboo2:#8f6a38; --pc-grass:#a6763f; --pc-plume:#f5cf9c; --pc-ema:#efcd9c; --pc-wood:#c99a6c;
+  --pc-gold:#f0b860; --pc-fg:#5a2e1c; --pc-fg2:#431f13; --pc-rock:#c49e7e; --pc-rock2:#9b765a; --pc-koi:#f08a3a;
+  --pc-koi2:#fff0e0; --pc-lotus:#f7b7a2; --pc-shadow:#5a2814; --pc-shOp:.32; --pc-hl:rgba(255,236,212,.45);
+  --pc-night:0; --pc-day:1; --pc-fox:#e2733a; --pc-fox2:#c65f2d; --pc-fox3:#a2481f; --pc-foxCream:#fde9cf;
+  --pc-foxDark:#3a1f16; --pc-bib:#c43c2c;
 }
 [data-theme='night'] {
-  --bg1:#2c3050; --bg2:#1d2036; --parch:#363c58; --ink:#efe7d4; --soft:#b4bad2;
-  --line:rgba(239,231,212,.13); --hill1:#3b4168; --hill2:#2f3557; --hill3:#262b49;
-  --tree:#222848; --tree2:#1a1f37; --foliage:#2a3053; --sun:rgba(150,170,220,.5);
-  --rock1:#454a6e; --rock2:#373b5a; --rock3:#2a2d47; --mist:rgba(54,60,88,.45);
-  --t-day:0; --t-dusk:0; --t-night:1; --sundisc:#ffd98a; --mtn:#333a5e;
-  --danger:#f2a090; --ember-ink:#f0b98a; --moss-ink:#c3d3a2;
-  --field:rgba(20,24,44,.35); --ring:#f0b98a;
+  --bg1:#303a6a; --bg2:#12173a; --parch:#2c335c; --paper2:#222949; --paper3:#181d39; --chip:#373f6b;
+  --ink:#f1e8d4; --soft:#b9bdd6; --line:rgba(241,232,212,.16); --accent:#b8472f; --accent2:#7a2e20;
+  --danger:#f2a090; --ember-ink:#f0b98a; --moss-ink:#c3d3a2; --field:rgba(20,24,44,.35); --ring:#f0b98a;
   color-scheme: dark;
+  --pc-sky1:#303a6a; --pc-sky2:#12173a; --pc-ring1:rgba(160,175,235,.10); --pc-ring2:rgba(170,185,240,.13);
+  --pc-ring3:rgba(190,200,245,.18); --pc-sun:#f3e2a8; --pc-cloud:#3e4679; --pc-cloud2:#343c6d;
+  --pc-crane:#c9cff0; --pc-m1:#353e6d; --pc-m2:#3c4676; --pc-m2s:#343d6a; --pc-snow:#c9cfe9; --pc-m3:#2d3561;
+  --pc-mist:rgba(130,145,210,.2); --pc-h1:#262d56; --pc-h2:#20264c; --pc-h3:#1a1f42; --pc-w1:#2e3662;
+  --pc-w2:#272e57; --pc-w3:#20264b; --pc-w4:#1a1f40; --pc-shimmer:rgba(214,222,255,.55); --pc-vermilion:#a8463b;
+  --pc-vermilion2:#7a3029; --pc-roof:#10142a; --pc-wall:#5a6090; --pc-stone:#4a5078; --pc-stone2:#343958;
+  --pc-lamp:#ffc96b; --pc-lit:1; --pc-trunk:#1d2140; --pc-bloom:#8070ac; --pc-bloom2:#665896;
+  --pc-bloom3:#4f447c; --pc-leaf:#303a67; --pc-leaf2:#272f59; --pc-leaf3:#1f264b; --pc-bamboo:#303b67;
+  --pc-bamboo2:#262f58; --pc-grass:#363e6a; --pc-plume:#68709c; --pc-ema:#8a8364; --pc-wood:#3e4168;
+  --pc-gold:#e8c46c; --pc-fg:#12162f; --pc-fg2:#0c0f24; --pc-rock:#3c4268; --pc-rock2:#2c3155; --pc-koi:#e0773a;
+  --pc-koi2:#e8e2d6; --pc-lotus:#b9a4d8; --pc-shadow:#000010; --pc-shOp:.5; --pc-hl:rgba(200,210,255,.2);
+  --pc-night:1; --pc-day:0; --pc-fox:#d06c32; --pc-fox2:#b25a29; --pc-fox3:#86401d; --pc-foxCream:#ebe0cb;
+  --pc-foxDark:#14101c; --pc-bib:#b8463a;
 }
+
+/* washi paper grain, shared by the card, logo and chips */
+:root { --pc-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .5 -.18'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
 html {
   background: var(--bg2);
@@ -80,11 +111,6 @@ select:focus-visible {
 @keyframes h2h-orbfloat  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
 @keyframes h2h-handoff   { 0%{transform:translate(0,0);opacity:1} 100%{transform:translate(54px,-10px);opacity:0} }
 @keyframes h2h-sparkle   { 0%{opacity:0;transform:scale(0)} 35%{opacity:1} 100%{opacity:0;transform:scale(1.7) translateY(-14px)} }
-@keyframes h2h-leaf      { 0%{transform:translateY(-8vh) translateX(0) rotate(0deg);opacity:0} 12%{opacity:.7} 100%{transform:translateY(108vh) translateX(46px) rotate(240deg);opacity:0} }
-@keyframes h2h-fly       { 0%,100%{opacity:.12;transform:translate(0,0)} 50%{opacity:.9;transform:translate(9px,-12px)} }
-@keyframes h2h-twinkle   { 0%,100%{opacity:.25} 50%{opacity:1} }
-@keyframes h2h-drift     { 0%,100%{transform:translateX(0)} 50%{transform:translateX(60px)} }
-@keyframes h2h-birds     { 0%{transform:translate(-140px,60px)} 100%{transform:translate(1560px,-70px)} }
 @keyframes h2h-doze      { 0%,100%{transform:rotate(0deg) translateY(0)} 50%{transform:rotate(4deg) translateY(5px)} }
 @keyframes h2h-zzz       { 0%{opacity:0;transform:translate(0,0) scale(.5)} 20%{opacity:.95} 100%{opacity:0;transform:translate(18px,-40px) scale(1.15)} }
 @keyframes h2h-nibble    { 0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)} }
@@ -102,6 +128,32 @@ select:focus-visible {
 @keyframes h2h-reveal    { 0%{opacity:0;transform:translateY(10px) scale(.96)} 100%{opacity:1;transform:none} }
 @keyframes h2h-pulse     { 0%,100%{box-shadow:0 0 0 0 rgba(202,168,106,0)} 50%{box-shadow:0 0 0 7px rgba(202,168,106,.16)} }
 @keyframes h2h-spinner   { to{transform:rotate(360deg)} }
+
+/* ── Paper-cut scenery (Scenery.tsx / sceneArt.ts) ──────────────────────── */
+.pc-scene * { transition: fill .6s ease, stop-color .6s ease, opacity .6s ease; }
+.pc-scene .pc-sway    { transform-box: fill-box; transform-origin: 50% 100%; animation: pc-sway 5.5s ease-in-out infinite; }
+.pc-scene .pc-swayT   { transform-box: fill-box; transform-origin: 50% 0%;   animation: pc-sway 4.2s ease-in-out infinite; }
+.pc-scene .pc-drift   { animation: pc-drift 80s ease-in-out infinite; }
+.pc-scene .pc-bob     { animation: pc-bob 4.5s ease-in-out infinite; }
+.pc-scene .pc-glide   { animation: pc-glide 60s linear infinite; }
+.pc-scene .pc-twinkle { animation: pc-twinkle 3.6s ease-in-out infinite; }
+.pc-scene .pc-flicker { animation: pc-flicker 3s ease-in-out infinite; }
+@keyframes pc-sway    { 0%,100%{transform:rotate(-2.2deg)} 50%{transform:rotate(2.6deg)} }
+@keyframes pc-drift   { 0%,100%{transform:translateX(0)} 50%{transform:translateX(70px)} }
+@keyframes pc-bob     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@keyframes pc-glide   { 0%{transform:translate(-300px,40px)} 100%{transform:translate(1900px,-60px)} }
+@keyframes pc-twinkle { 0%,100%{opacity:.3} 50%{opacity:1} }
+@keyframes pc-flicker { 0%,100%{opacity:1} 40%{opacity:.8} 60%{opacity:.95} }
+.pc-petals i { position: absolute; top: -3%; width: 14px; height: 10px; border-radius: 80% 10% 80% 10%; background: var(--pc-bloom2);
+               opacity: calc(var(--pc-day) * .85); animation: pc-fall linear infinite; }
+.pc-flies i  { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #ffe3a0; box-shadow: 0 0 12px 4px rgba(255,214,140,.7);
+               opacity: var(--pc-night); animation: pc-fly 6s ease-in-out infinite; transition: opacity .6s; }
+@keyframes pc-fall { 0%{transform:translate(0,0) rotate(0)} 100%{transform:translate(8vw,105vh) rotate(320deg)} }
+@keyframes pc-fly  { 0%,100%{transform:translate(0,0);filter:brightness(.6)} 50%{transform:translate(12px,-18px);filter:brightness(1.2)} }
+
+/* stacked washi sheets: the card and other paper surfaces */
+.pc-paper { background: var(--parch) var(--pc-noise); }
+.pc-card  { box-shadow: 5px 5px 0 var(--paper2), 10px 10px 0 var(--paper3), 0 26px 46px -8px rgba(0,0,0,.3); }
 
 /* ── Reduced motion: freeze the ambient scenery and mascot loops ─────────
    !important is needed to beat the inline animations the mascot sets. */

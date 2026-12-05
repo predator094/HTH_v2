@@ -89,7 +89,7 @@ export default function ReceiveView({ setMascot, flash, onReceived }: {
   }
 
   return (
-    <div className="animate-viewin p-7 px-[30px] max-sm:px-5">
+    <div className="animate-viewin px-[30px] pb-7 pt-5 max-sm:px-5 short:pb-5 short:pt-3">
       <Tabs
         idBase="rx" label="Receive options" value={tab} className="mb-[22px]" size="sm"
         onChange={v => { setTab(v); setCodeErr(''); setCancelErr(''); setConfirming(false) }}

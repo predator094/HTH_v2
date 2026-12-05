@@ -1,30 +1,33 @@
 /**
  * The paper-cut shrine-by-the-lake backdrop: low sun or moon, the peak, a shrine
- * between sakura on the far shore, a torii in the mirror lake, bamboo, a stone
- * lantern, the fox's mossy rock, a dock and a sakura canopy — plus falling
- * petals by day and fireflies by night. Purely decorative.
+ * between sakura, a torii in the mirror lake, bamboo, a stone lantern, the fox's
+ * mossy rock, a dock and a sakura canopy — plus falling petals by day and
+ * fireflies by night. Purely decorative.
  *
- * The artwork is generated (components/sceneArt.ts, see scripts/gen-scene.js);
- * every colour is a --pc-* variable in globals.css, so the time of day switches
- * with CSS alone. The fox is drawn by Fox.tsx in the same 1600×900 coordinates.
+ * Performance: everything that stays still is a pre-drawn image per time of day
+ * (public/scene/*.svg), so its paper-edge filters are rasterised once rather than
+ * on every animation frame; switching theme crossfades the images. The moving
+ * pieces (stars, clouds, cranes, bamboo, lanterns, water glints) are each on their
+ * own small GPU layer (SceneMotion), so moving them repaints nothing. Both are built
+ * by scripts/gen-scene.js. Fox.tsx draws the fox in the same 1600×900 coordinates.
  */
-import { SCENE_SVG } from './sceneArt'
+import SceneMotion from './SceneMotion'
 
-/** Shared by Scenery and Fox so the fox lands exactly on its rock. */
-export const SCENE_VIEWBOX = '0 0 1600 900'
-export const SCENE_FIT = 'xMidYMax slice'
-
+const THEMES = ['day', 'dusk', 'night'] as const
 const PETALS = [6, 14, 23, 31, 40, 48, 57, 66, 74, 83, 91]
 const FLIES = [[12, 70], [22, 60], [30, 78], [44, 64], [52, 58], [60, 74], [36, 52], [8, 58], [48, 82]]
 
 export default function Scenery() {
   return (
     <div aria-hidden="true" className="pc-scene pointer-events-none absolute inset-0 z-0 overflow-hidden max-sm:fixed">
-      <svg
-        viewBox={SCENE_VIEWBOX} preserveAspectRatio={SCENE_FIT}
-        className="absolute inset-0 block h-full w-full"
-        dangerouslySetInnerHTML={{ __html: SCENE_SVG }}
-      />
+      {THEMES.map(t => (
+        // eslint-disable-next-line @next/next/no-img-element -- static vector art; next/image adds nothing here
+        <img
+          key={t} src={`/scene/${t}.svg`} alt="" decoding="async" draggable={false}
+          data-scene={t} className="pc-scene-img absolute inset-0 h-full w-full select-none object-cover object-bottom"
+        />
+      ))}
+      <SceneMotion />
       <div className="h2h-ambient pc-petals absolute inset-0">
         {PETALS.map((l, i) => (
           <i key={l} style={{ left: `${l}%`, animationDuration: `${14 + (i % 5) * 3}s`, animationDelay: `${-i * 2.3}s` }} />

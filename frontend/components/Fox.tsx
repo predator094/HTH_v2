@@ -8,7 +8,6 @@
  * through refs for performance; mood state lives in useMascot().
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { SCENE_FIT, SCENE_VIEWBOX } from './Scenery'
 
 export type Mascot =
   | 'idle' | 'ready' | 'carrying' | 'success' | 'arrived' | 'sleepy' | 'eating'
@@ -66,22 +65,17 @@ export function useMascot(idleAllowed: boolean) {
 type El = SVGGElement | null
 const sa = (el: El, a: string) => { if (el) el.style.animation = a || 'none' }
 const st = (el: El, t: string) => { if (el) el.style.transform = t || 'none' }
-const so = (el: El, o: number) => { if (el) el.style.opacity = String(o) }
+/** Show/hide a part. Hidden parts get display:none so their CSS animations stop running. */
+const so = (el: El, o: number) => { if (el) { el.style.opacity = String(o); el.toggleAttribute('data-off', !o) } }
 const fb = { transformBox: 'fill-box' } as React.CSSProperties
 /** paper-cut drop shadow on each piece of the fox */
 const PAPER = 'url(#fox-paper)'
-
-/** ≥640px the fox shares the scene's full-window coordinates; below that it gets its own little frame. */
-function useWide() {
-  const [wide, setWide] = useState(true)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 640px)')
-    const on = () => setWide(mq.matches)
-    on(); mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return wide
-}
+/**
+ * The patch of the 1600×900 scene the fox lives in. The SVG covers only this
+ * patch (positioned over the scene by .pc-fox-box in globals.css) so the fox's
+ * animations repaint a small layer, not the whole window.
+ */
+const FOX_VIEWBOX = '150 430 380 330'
 
 export default function Fox({ mascot, setMascot, spirit = false }: {
   mascot: Mascot; setMascot: (m: Mascot) => void; spirit?: boolean
@@ -100,7 +94,6 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
   const headBase = useRef('none')
   const raf = useRef<number | null>(null)
   const petT = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const wide = useWide()
 
   const apply = useCallback((s: Mascot) => {
     const earsF = () => {
@@ -174,9 +167,9 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
   useEffect(() => { mascotRef.current = mascot; apply(mascot) }, [mascot, apply])
 
   useEffect(() => {
-    const v = spirit ? '1' : '0'
-    ;[glowEyesR, glowTailR, glowBodyR, glowPartsR].forEach(r => { if (r.current) r.current.style.opacity = v })
-    if (fireR.current) fireR.current.style.opacity = spirit ? '1' : 'var(--pc-night)'
+    ;[glowEyesR, glowTailR, glowBodyR, glowPartsR].forEach(r => so(r.current, spirit ? 1 : 0))
+    // fox-fire: by night only (hidden by CSS otherwise), always in spirit form
+    if (fireR.current) fireR.current.style.display = spirit ? 'inline' : ''
     if (stateR.current) {
       stateR.current.style.filter = spirit
         ? 'saturate(.22) brightness(1.32) hue-rotate(8deg) drop-shadow(0 0 9px rgba(140,205,250,.7)) drop-shadow(0 0 24px rgba(175,225,255,.5))'
@@ -219,7 +212,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
       const g = stateR.current
       if (g) { g.style.animation = 'none'; void g.getBoundingClientRect(); g.style.animation = 'h2h-hop 0.7s ease-in-out 1' }
       if (tailR.current) tailR.current.style.animation = 'h2h-tailfast 0.28s ease-in-out 5'
-      if (sparkleR.current) sparkleR.current.style.opacity = '1'
+      so(sparkleR.current, 1)
       if (petT.current) clearTimeout(petT.current)
       petT.current = setTimeout(() => apply(mascotRef.current), 850)
     }
@@ -228,12 +221,12 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
   }, [apply, setMascot])
 
   return (
-    <div className="pointer-events-none relative z-[2] mx-auto -mb-2 mt-0 aspect-[19/16] w-[210px] max-w-[60vw] overflow-hidden sm:absolute sm:overflow-visible sm:inset-0 sm:m-0 sm:aspect-auto sm:w-auto sm:max-w-none">
+    <div className="pc-fox-stage pointer-events-none relative z-[2] mx-auto -mb-2 mt-0 aspect-[38/33] w-[210px] max-w-[60vw] overflow-hidden sm:absolute sm:inset-0 sm:m-0 sm:aspect-auto sm:w-auto sm:max-w-none sm:overflow-visible">
       <svg
         aria-hidden="true"
-        viewBox={wide ? SCENE_VIEWBOX : '150 440 380 320'}
-        preserveAspectRatio={wide ? SCENE_FIT : 'xMidYMax meet'}
-        className="absolute inset-0 block h-full w-full overflow-visible"
+        viewBox={FOX_VIEWBOX}
+        preserveAspectRatio="xMidYMax meet"
+        className="pc-fox-box absolute inset-0 block h-full w-full overflow-visible"
       >
         <defs>
           <filter id="fox-paper" x="-20%" y="-20%" width="140%" height="150%">
@@ -244,14 +237,12 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        {/* small screens: the mossy rock the fox sits on (on wide screens it's part of the scene) */}
-        {!wide && (
-          <g>
-            <path d="M110,900 C116,790 170,724 270,706 C370,690 480,704 540,744 C580,772 600,830 606,900 Z" fill="var(--pc-rock2)" />
-            <path d="M140,770 C180,722 260,704 330,702 C420,700 494,716 536,748 C476,738 404,732 330,736 C252,740 192,754 140,770 Z" fill="var(--pc-leaf2)" />
-            <path d="M170,752 C214,720 280,710 340,710 C410,710 466,720 500,736 C440,728 380,726 320,730 C260,734 210,742 170,752 Z" fill="var(--pc-leaf)" />
-          </g>
-        )}
+        {/* small screens only: the mossy rock (on wide screens it's part of the scene image) */}
+        <g className="sm:hidden">
+          <path d="M110,900 C116,790 170,724 270,706 C370,690 480,704 540,744 C580,772 600,830 606,900 Z" fill="var(--pc-rock2)" />
+          <path d="M140,770 C180,722 260,704 330,702 C420,700 494,716 536,748 C476,738 404,732 330,736 C252,740 192,754 140,770 Z" fill="var(--pc-leaf2)" />
+          <path d="M170,752 C214,720 280,710 340,710 C410,710 466,720 500,736 C440,728 380,726 320,730 C260,734 210,742 170,752 Z" fill="var(--pc-leaf)" />
+        </g>
 
         {/* FOX (tap target for touch; keyboard users use the Pet button) */}
         <g onClick={onPet} transform="translate(338,714) scale(1.25) translate(-130,-222)" style={{ pointerEvents: 'auto', cursor: 'pointer' }}>
@@ -265,7 +256,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                   <polygon points="158,150 168,132 182,170" fill="#c87a45" />
                   <path d="M200,64 l4,6 l3,-4 l2,7 l4,-3 M186,104 l5,2" stroke="#e9dcc2" strokeWidth="1.2" fill="none" />
                 </g>
-                <g ref={glowTailR} style={{ opacity: 0 }}>
+                <g ref={glowTailR} style={{ opacity: 0 }} data-off="">
                   <ellipse cx="196" cy="84" rx="15" ry="11" fill="#b6e6ff" filter="url(#h2h-sglow)" opacity="0.62" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite', animationDelay: '.9s' }} />
                 </g>
               </g>
@@ -288,13 +279,13 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                   <path d="M124,146 h12 M125,149 h10 M126.5,149 v7 M133.5,149 v7" stroke="#fff3e0" strokeWidth="1.6" strokeLinecap="round" />
                   <circle cx="130" cy="170" r="3" fill="var(--pc-gold)" />
                 </g>
-                <g ref={glowBodyR} style={{ opacity: 0 }}>
+                <g ref={glowBodyR} style={{ opacity: 0 }} data-off="">
                   <ellipse cx="130" cy="172" rx="13" ry="19" fill="#7ec8f5" filter="url(#h2h-sglow)" opacity="0.42" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite' }} />
                   <ellipse cx="109" cy="216" rx="10" ry="6" fill="#b6e6ff" filter="url(#h2h-sglow)" opacity="0.6" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite', animationDelay: '1.1s' }} />
                   <ellipse cx="152" cy="216" rx="10" ry="6" fill="#b6e6ff" filter="url(#h2h-sglow)" opacity="0.6" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite', animationDelay: '1.6s' }} />
                 </g>
               </g>
-              <g ref={orbWrapR} style={{ opacity: 0 }}>
+              <g ref={orbWrapR} style={{ opacity: 0 }} data-off="">
                 <g ref={orbR} style={{ ...fb, transformOrigin: '50% 50%' }}>
                   <circle cx="130" cy="196" r="26" fill="rgba(233,200,119,.28)" />
                   <circle cx="130" cy="196" r="16" fill="#e9c877" />
@@ -332,7 +323,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                   <g ref={eyesR} style={{ ...fb, transformOrigin: '50% 50%' }}>
                     <polygon points="108,100 121,97 119,109 107,107" fill="#3a3328" />
                     <polygon points="152,100 139,97 141,109 153,107" fill="#3a3328" />
-                    <g ref={glowEyesR} style={{ opacity: 0 }}>
+                    <g ref={glowEyesR} style={{ opacity: 0 }} data-off="">
                       <circle cx="113" cy="103" r="7" fill="#7ec8f5" filter="url(#h2h-sglow)" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite' }} />
                       <circle cx="147" cy="103" r="7" fill="#7ec8f5" filter="url(#h2h-sglow)" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-spiritpulse 4.2s ease-in-out infinite', animationDelay: '.5s' }} />
                     </g>
@@ -341,18 +332,18 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                   </g>
                 </g>
               </g>
-              <g ref={sparkleR} style={{ opacity: 0 }}>
+              <g ref={sparkleR} style={{ opacity: 0 }} data-off="">
                 <polygon points="70,70 74,82 86,86 74,90 70,102 66,90 54,86 66,82" fill="#f4e3a6" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sparkle 1.5s ease-out infinite' }} />
                 <polygon points="196,76 199,86 209,89 199,92 196,102 193,92 183,89 193,86" fill="#fff8df" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sparkle 1.5s ease-out infinite', animationDelay: '.35s' }} />
                 <polygon points="120,34 123,44 133,47 123,50 120,60 117,50 107,47 117,44" fill="#f4e3a6" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sparkle 1.5s ease-out infinite', animationDelay: '.7s' }} />
                 <polygon points="170,40 172,48 180,50 172,52 170,60 168,52 160,50 168,48" fill="#fff8df" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sparkle 1.5s ease-out infinite', animationDelay: '.2s' }} />
               </g>
-              <g ref={zzzR} style={{ opacity: 0 }}>
+              <g ref={zzzR} style={{ opacity: 0 }} data-off="">
                 {[{ x: 166, y: 78, s: 15, c: '#8b93c6', d: '0s' }, { x: 176, y: 64, s: 19, c: '#7c84ba', d: '1.2s' }, { x: 188, y: 50, s: 23, c: '#6e76ac', d: '2.4s' }].map(z => (
                   <text key={z.d} x={z.x} y={z.y} fontFamily="Fredoka,sans-serif" fontWeight="600" fontSize={z.s} fill={z.c} style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-zzz 3.6s ease-out infinite', animationDelay: z.d }}>z</text>
                 ))}
               </g>
-              <g ref={foodR} style={{ opacity: 0 }}>
+              <g ref={foodR} style={{ opacity: 0 }} data-off="">
                 <g style={{ ...fb, transformOrigin: '50% 100%', animation: 'h2h-foodbob 1.9s ease-in-out infinite' }}>
                   <ellipse cx="130" cy="158" rx="15" ry="6" fill="rgba(74,65,51,.16)" />
                   <circle cx="124" cy="150" r="6.5" fill="#c0506a" />
@@ -363,7 +354,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                 </g>
               </g>
             </g>
-            <g ref={fireR} style={{ opacity: 'var(--pc-night)', transition: 'opacity .6s ease' }}>
+            <g ref={fireR} className="pc-foxfire">
               <g style={{ ...fb, transformOrigin: '50% 100%', animation: 'h2h-foxfire 3.4s ease-in-out infinite' }}>
                 <path d="M62,66 C72,54 73,44 62,30 C51,44 52,54 62,66 Z" fill="#8fd2f5" filter="url(#h2h-sglow)" opacity="0.85" />
                 <path d="M62,62 C68,53 69,46 62,38 C55,46 56,53 62,62 Z" fill="#e8fbff" />
@@ -377,7 +368,7 @@ export default function Fox({ mascot, setMascot, spirit = false }: {
                 <path d="M36,115 C40,109 41,105 36,99 C31,105 32,109 36,115 Z" fill="#e8fbff" />
               </g>
             </g>
-            <g ref={glowPartsR} style={{ opacity: 0 }}>
+            <g ref={glowPartsR} style={{ opacity: 0 }} data-off="">
               <circle cx="108" cy="128" r="3" fill="#7ec8f5" filter="url(#h2h-sglow)" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sp1 4.6s ease-out infinite' }} />
               <circle cx="152" cy="128" r="2.5" fill="#b6e6ff" filter="url(#h2h-sglow)" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sp2 5.2s ease-out infinite', animationDelay: '1.3s' }} />
               <circle cx="130" cy="116" r="3" fill="#7ec8f5" filter="url(#h2h-sglow)" style={{ ...fb, transformOrigin: '50% 50%', animation: 'h2h-sp3 4.8s ease-out infinite', animationDelay: '.7s' }} />

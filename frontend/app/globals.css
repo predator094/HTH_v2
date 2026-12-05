@@ -6,7 +6,7 @@
    Set on <html data-theme="…"> by the inline script in layout.tsx so every
    page (home + share) renders in the visitor's chosen time of day with no
    flash. UI text colours are tuned for WCAG AA (≥4.5:1) on --parch and --chip.
-   --pc-* tokens colour the paper-cut scenery (components/sceneArt.ts). */
+   --pc-* tokens colour the paper-cut scenery and are baked into public/scene/*.svg by scripts/gen-scene.js — rerun it after changing them. */
 :root,
 [data-theme='day'] {
   --bg1:#f7eedb; --bg2:#ecd6ae; --parch:#fbf5e8; --paper2:#efe3c9; --paper3:#e0cfac; --chip:#f1e7d1;
@@ -129,27 +129,86 @@ select:focus-visible {
 @keyframes h2h-pulse     { 0%,100%{box-shadow:0 0 0 0 rgba(202,168,106,0)} 50%{box-shadow:0 0 0 7px rgba(202,168,106,.16)} }
 @keyframes h2h-spinner   { to{transform:rotate(360deg)} }
 
-/* ── Paper-cut scenery (Scenery.tsx / sceneArt.ts) ──────────────────────── */
-.pc-scene * { transition: fill .6s ease, stop-color .6s ease, opacity .6s ease; }
-.pc-scene .pc-sway    { transform-box: fill-box; transform-origin: 50% 100%; animation: pc-sway 5.5s ease-in-out infinite; }
-.pc-scene .pc-swayT   { transform-box: fill-box; transform-origin: 50% 0%;   animation: pc-sway 4.2s ease-in-out infinite; }
-.pc-scene .pc-drift   { animation: pc-drift 80s ease-in-out infinite; }
-.pc-scene .pc-bob     { animation: pc-bob 4.5s ease-in-out infinite; }
-.pc-scene .pc-glide   { animation: pc-glide 60s linear infinite; }
-.pc-scene .pc-twinkle { animation: pc-twinkle 3.6s ease-in-out infinite; }
-.pc-scene .pc-flicker { animation: pc-flicker 3s ease-in-out infinite; }
+/* ── Paper-cut scenery (Scenery.tsx) ─────────────────────────────────────
+   The scene itself is a static image per theme (crossfaded); motion lives only
+   on small composited layers so the browser never re-rasterises the scene. */
+.pc-scene-img { opacity: 0; transition: opacity .6s ease; }
+:root .pc-scene-img[data-scene='day'],
+[data-theme='dusk'] .pc-scene-img[data-scene='dusk'],
+[data-theme='night'] .pc-scene-img[data-scene='night'] { opacity: 1; }
+[data-theme='dusk'] .pc-scene-img[data-scene='day'],
+[data-theme='night'] .pc-scene-img[data-scene='day'] { opacity: 0; }
+.pc-scene { container-type: size; }
+/* One small layer per moving piece (SceneMotion.tsx). --x/--y/--w/--h are the
+   piece's box in 1600×900 scene units; --u is one scene unit in px once the
+   scene is scaled to cover the window, bottom-centred. Only transform/opacity
+   animate, so the compositor does the work and nothing is repainted. */
+.pc-sprite {
+  --u: max(100cqw / 1600, 100cqh / 900);
+  position: absolute;
+  left: calc((100cqw - 1600 * var(--u)) / 2 + var(--x) * var(--u));
+  top: calc(100cqh - 900 * var(--u) + var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  will-change: transform, opacity;
+}
+/* Travelling pieces (drift, glide, bob) sit in a box exactly one scene unit
+   square, so a percentage translate is a distance in scene units at any window
+   size. That keeps CSS variables out of their keyframes, which lets the GPU run
+   them (Chrome won't composite keyframes that use var()). */
+.pc-sprite.pc-unit { width: var(--u); height: var(--u); }
+.pc-unit > svg { position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+/* foreground lifted above the moving pieces so it stays in front; it never animates,
+   and keeps its own layer (will-change above) so it is never merged and repainted */
+.pc-k-twinkle    { animation: pc-twinkle 3.6s ease-in-out infinite; }
+.pc-k-flicker    { animation: pc-flicker 3s ease-in-out infinite; }
+.pc-k-drift      { animation: pc-drift 80s ease-in-out infinite; }
+.pc-k-glide      { animation: pc-glide 60s linear infinite; }
+.pc-k-bob        { animation: pc-bob 4.5s ease-in-out infinite; }
+/* sway pivots on the piece's base, swayT (hanging lanterns) on its top; the
+   lake reflection's lanterns hang upside down, so they pivot on their base and swing mirrored */
+.pc-k-sway       { transform-origin: 50% calc(100% - var(--pad) * var(--u)); animation: pc-sway 5.5s ease-in-out infinite; }
+.pc-k-swayT      { transform-origin: 50% calc(var(--pad) * var(--u));        animation: pc-sway 4.2s ease-in-out infinite; }
+.pc-k-swayT-flip { transform-origin: 50% calc(100% - var(--pad) * var(--u)); animation: pc-sway-m 4.2s ease-in-out infinite; }
+/* Pause what can't be seen right now: stars and fireflies by day/dusk, floating
+   lantern light by day, petals at night. Fewer running animations = less work per frame. */
+[data-theme='day'] .pc-when-night, [data-theme='dusk'] .pc-when-night, [data-theme='day'] .pc-when-lit,
+[data-theme='day'] .pc-flies i, [data-theme='dusk'] .pc-flies i, [data-theme='night'] .pc-petals i { animation: none; }
 @keyframes pc-sway    { 0%,100%{transform:rotate(-2.2deg)} 50%{transform:rotate(2.6deg)} }
-@keyframes pc-drift   { 0%,100%{transform:translateX(0)} 50%{transform:translateX(70px)} }
-@keyframes pc-bob     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-@keyframes pc-glide   { 0%{transform:translate(-300px,40px)} 100%{transform:translate(1900px,-60px)} }
+@keyframes pc-sway-m  { 0%,100%{transform:rotate(2.2deg)} 50%{transform:rotate(-2.6deg)} }
+/* in .pc-unit boxes: 100% = one scene unit */
+@keyframes pc-drift   { 0%,100%{transform:translateX(0)} 50%{transform:translateX(7000%)} }
+@keyframes pc-bob     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-400%)} }
+@keyframes pc-glide   { 0%{transform:translate(-30000%, 4000%)} 100%{transform:translate(190000%, -6000%)} }
 @keyframes pc-twinkle { 0%,100%{opacity:.3} 50%{opacity:1} }
 @keyframes pc-flicker { 0%,100%{opacity:1} 40%{opacity:.8} 60%{opacity:.95} }
 .pc-petals i { position: absolute; top: -3%; width: 14px; height: 10px; border-radius: 80% 10% 80% 10%; background: var(--pc-bloom2);
-               opacity: calc(var(--pc-day) * .85); animation: pc-fall linear infinite; }
+               opacity: calc(var(--pc-day) * .85); animation: pc-fall linear infinite; will-change: transform; }
 .pc-flies i  { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #ffe3a0; box-shadow: 0 0 12px 4px rgba(255,214,140,.7);
-               opacity: var(--pc-night); animation: pc-fly 6s ease-in-out infinite; transition: opacity .6s; }
+               opacity: var(--pc-night); animation: pc-fly 6s ease-in-out infinite; transition: opacity .6s; will-change: transform; }
 @keyframes pc-fall { 0%{transform:translate(0,0) rotate(0)} 100%{transform:translate(8vw,105vh) rotate(320deg)} }
-@keyframes pc-fly  { 0%,100%{transform:translate(0,0);filter:brightness(.6)} 50%{transform:translate(12px,-18px);filter:brightness(1.2)} }
+@keyframes pc-fly  { 0%,100%{transform:translate(0,0) scale(.7)} 50%{transform:translate(12px,-18px) scale(1.1)} }
+
+/* The fox's SVG covers only its patch of the scene (viewBox 150 430 380 330).
+   On wide screens it is placed where that patch lands once the 1600×900 scene
+   is scaled to cover the window, bottom-centred (object-fit: cover / xMidYMax slice). */
+.pc-fox-box { will-change: transform; }
+/* Parts of the fox that aren't showing (sparkles, zzz, berry, spirit glow, and
+   fox-fire outside night) are hidden and their animations stopped, so they cost nothing. */
+.pc-fox-box [data-off], .pc-fox-box [data-off] * { display: none; animation: none !important; }
+[data-theme='day'] .pc-foxfire, [data-theme='day'] .pc-foxfire *,
+[data-theme='dusk'] .pc-foxfire, [data-theme='dusk'] .pc-foxfire * { display: none; animation: none !important; }
+@media (min-width: 640px) {
+  .pc-fox-stage { container-type: size; }
+  .pc-fox-box {
+    --u: max(100cqw / 1600, 100cqh / 900);
+    inset: auto;
+    left: calc((100cqw - 1600 * var(--u)) / 2 + 150 * var(--u));
+    top: calc(100cqh - 470 * var(--u));
+    width: calc(380 * var(--u));
+    height: calc(330 * var(--u));
+  }
+}
 
 /* stacked washi sheets: the card and other paper surfaces */
 .pc-paper { background: var(--parch) var(--pc-noise); }

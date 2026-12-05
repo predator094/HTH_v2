@@ -2,24 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'Fredoka';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89XgHPyh.woff2) format('woff2');
+/* ── Theme tokens (time of day) ──────────────────────────────────────────────
+   Set on <html data-theme="…"> by the inline script in layout.tsx so every
+   page (home + share) renders in the visitor's chosen time of day with no
+   flash. Text colours are tuned for WCAG AA (≥4.5:1) on --parch. */
+:root,
+[data-theme='day'] {
+  --bg1:#f7efdd; --bg2:#e7d9bd; --parch:#fdf8ee; --ink:#4a4133; --soft:#75684f;
+  --line:rgba(74,65,51,.12); --hill1:#cdd0a0; --hill2:#aebb83; --hill3:#8a9c62;
+  --tree:#6f8350; --tree2:#5b6f43; --foliage:#7d8e5b; --sun:rgba(247,224,170,.7);
+  --rock1:#c9b79a; --rock2:#ad9a7c; --rock3:#8b7960; --mist:rgba(253,248,238,.6);
+  --t-day:1; --t-dusk:0; --t-night:0; --sundisc:#ffe2a0; --mtn:#d9d7bb;
+  --danger:#a83e3e; --ember-ink:#9a5534; --moss-ink:#53653c;
+  --field:rgba(255,255,255,.55); --ring:#a85b3b;
+  color-scheme: light;
 }
-@font-face {
-  font-family: 'Nunito';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofINeaBTMnFcQ.woff2) format('woff2');
+[data-theme='dusk'] {
+  --bg1:#f6d9b4; --bg2:#d99a6a; --parch:#fbf1e0; --ink:#4a382c; --soft:#765a40;
+  --line:rgba(74,56,44,.14); --hill1:#ecc89a; --hill2:#d9a673; --hill3:#bd8155;
+  --tree:#9c6f49; --tree2:#7e5838; --foliage:#b07e52; --sun:rgba(255,212,150,.78);
+  --rock1:#cda980; --rock2:#b58e66; --rock3:#946f4d; --mist:rgba(251,241,224,.5);
+  --t-day:0; --t-dusk:1; --t-night:0; --sundisc:#ff9a52; --mtn:#e7c29c;
+  --danger:#a33838; --ember-ink:#8e4a2c; --moss-ink:#4c5c36;
+  --field:rgba(255,255,255,.55); --ring:#8e4a2c;
+  color-scheme: light;
+}
+[data-theme='night'] {
+  --bg1:#2c3050; --bg2:#1d2036; --parch:#363c58; --ink:#efe7d4; --soft:#b4bad2;
+  --line:rgba(239,231,212,.13); --hill1:#3b4168; --hill2:#2f3557; --hill3:#262b49;
+  --tree:#222848; --tree2:#1a1f37; --foliage:#2a3053; --sun:rgba(150,170,220,.5);
+  --rock1:#454a6e; --rock2:#373b5a; --rock3:#2a2d47; --mist:rgba(54,60,88,.45);
+  --t-day:0; --t-dusk:0; --t-night:1; --sundisc:#ffd98a; --mtn:#333a5e;
+  --danger:#f2a090; --ember-ink:#f0b98a; --moss-ink:#c3d3a2;
+  --field:rgba(20,24,44,.35); --ring:#f0b98a;
+  color-scheme: dark;
 }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html {
+  background: var(--bg2);
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(120% 90% at 78% 8%, var(--bg1) 0%, var(--bg2) 100%) fixed;
+}
 
+/* ── Focus: always visible for keyboard users ───────────────────────────── */
+:focus-visible {
+  outline: 2.5px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+}
+
+::placeholder { color: var(--soft); opacity: .75; }
+
+.h2h-scroll::-webkit-scrollbar { width: 8px; }
+.h2h-scroll::-webkit-scrollbar-thumb { background: rgba(122,139,90,.35); border-radius: 8px; }
+
+/* ── Scenery + mascot keyframes ─────────────────────────────────────────── */
 @keyframes h2h-breathe   { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04,.965) translateY(1px)} }
 @keyframes h2h-tail      { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(10deg)} }
 @keyframes h2h-tailfast  { 0%,100%{transform:rotate(-16deg)} 50%{transform:rotate(18deg)} }
@@ -54,72 +99,19 @@ html, body { margin: 0; padding: 0; }
 @keyframes h2h-sp5       { 0%{opacity:0;transform:translate(0,0)} 18%{opacity:.85} 100%{opacity:0;transform:translate(-9px,-52px)} }
 @keyframes h2h-foxfire   { 0%,100%{transform:translateY(0) scale(1);opacity:.7}  50%{transform:translateY(-8px) scale(1.12);opacity:1} }
 @keyframes h2h-foxfire2  { 0%,100%{transform:translateY(0) scale(1.05);opacity:.85} 50%{transform:translateY(-6px) scale(.92);opacity:.55} }
-@keyframes h2h-viewin    { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
 @keyframes h2h-reveal    { 0%{opacity:0;transform:translateY(10px) scale(.96)} 100%{opacity:1;transform:none} }
 @keyframes h2h-pulse     { 0%,100%{box-shadow:0 0 0 0 rgba(202,168,106,0)} 50%{box-shadow:0 0 0 7px rgba(202,168,106,.16)} }
+@keyframes h2h-spinner   { to{transform:rotate(360deg)} }
 
-::placeholder { color: #b6a98e; }
-
-.h2h-scroll::-webkit-scrollbar { width: 8px; }
-.h2h-scroll::-webkit-scrollbar-thumb { background: rgba(122,139,90,.35); border-radius: 8px; }
-
-@media (max-width: 640px) {
-  /* Whole page becomes one natural scrolling document */
-  html, body { overflow-x: hidden; }
-  .h2h-root {
-    overflow: visible !important;
-    min-height: 100vh !important;
+/* ── Reduced motion: freeze the ambient scenery and mascot loops ─────────
+   !important is needed to beat the inline animations the mascot sets. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
   }
-
-  /* Scenery (sky + hills) stays pinned to the viewport as a backdrop,
-     so the fox's cliff always has ground behind it while you scroll */
-  .h2h-bg { position: fixed !important; }
-
-  /* Fox + its cliff now live in normal document flow at the top and
-     scroll away with the page. The wrapper crops off the cliff's
-     floating underside; aspect-ratio keeps the crop proportional on
-     every screen width so nothing ever hangs in empty sky. The card
-     then tucks in front of the cliff edge via the negative margin. */
-  .h2h-fox-wrap {
-    position:     relative  !important;
-    left:         auto      !important;
-    right:        auto      !important;
-    top:          auto      !important;
-    bottom:       auto      !important;
-    transform:    none      !important;
-    margin:       6px auto -26px !important;
-    width:        360px     !important;
-    max-width:    94vw      !important;
-    height:       auto      !important;
-    aspect-ratio: 360 / 250 !important;
-    overflow:     hidden    !important;
-    z-index:      2         !important;
-  }
-  /* Re-anchor the SVG to the top of the wrapper (it's normally
-     bottom-anchored "slice") so the crop happens at the bottom. */
-  .h2h-fox-wrap > svg {
-    position: static !important;
-    inset:    auto   !important;
-    width:    100%   !important;
-    height:   auto   !important;
-    display:  block  !important;
-  }
-
-  /* Card: centered, sits in front of the cliff base, scrolls naturally */
-  .h2h-main {
-    flex-direction:  column     !important;
-    justify-content: flex-start !important;
-    align-items:     center     !important;
-    min-height:      0          !important;
-    z-index:         5          !important;
-    padding:         0 16px 48px !important;
-  }
-
-  /* Hide caption + pet button (fox SVG still handles taps) */
-  .h2h-fox-caption { display: none !important; }
-  .h2h-fox-pet     { display: none !important; }
-
-  /* Compact header */
-  .h2h-header       { padding: 12px 16px !important; }
-  .h2h-header-label { display: none !important; }
+  .h2h-ambient { display: none !important; }
 }

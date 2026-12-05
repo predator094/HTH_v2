@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { createDonationOrder, verifyDonation, RazorpayHandlerResponse } from '../lib/api'
+import { createDonationOrder, verifyDonation, type RazorpayHandlerResponse } from '../lib/api'
+import { Button, ErrorText } from './ui'
 
 const TIERS = [50, 100, 250]
+const RZP_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 
 declare global {
   interface Window {
@@ -13,7 +15,22 @@ declare global {
 
 type Status = 'idle' | 'loading' | 'thanks' | 'error'
 
-const S = (o: Record<string, unknown>) => o as React.CSSProperties
+// Load Razorpay only when someone actually wants to tip — keeps it off every page load.
+let rzpPromise: Promise<void> | null = null
+function loadRazorpay(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve()
+  if (!rzpPromise) {
+    rzpPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script')
+      s.src = RZP_SRC
+      s.async = true
+      s.onload = () => resolve()
+      s.onerror = () => { rzpPromise = null; reject(new Error('razorpay load failed')) }
+      document.body.appendChild(s)
+    })
+  }
+  return rzpPromise
+}
 
 export default function CoffeeWidget() {
   const [status, setStatus] = useState<Status>('idle')
@@ -21,81 +38,67 @@ export default function CoffeeWidget() {
 
   const donate = async (amount: number) => {
     setError(null)
-    if (!window.Razorpay) {
-      setStatus('error')
-      setError('Payment is still loading — give it a second and try again.')
-      return
-    }
-
     setStatus('loading')
     try {
+      await loadRazorpay()
+    } catch {
+      setStatus('error')
+      setError('Couldn’t load the payment window. Check your connection (or ad-blocker) and try again.')
+      return
+    }
+    try {
       const order = await createDonationOrder(amount)
-
-      const rzp = new window.Razorpay({
+      const rzp = new window.Razorpay!({
         key: order.key,
         amount: order.amount,
         currency: 'INR',
         order_id: order.order_id,
         name: 'Myobu',
         description: `₹${amount} tip · thank you 🦊`,
-        theme: { color: '#7a8b5a' },
+        theme: { color: '#6c7d4d' },
         handler: async (response: RazorpayHandlerResponse) => {
           try {
             await verifyDonation(response)
             setStatus('thanks')
           } catch {
             setStatus('error')
-            setError('Payment went through but we couldn’t confirm it. It’ll reconcile shortly.')
+            setError('Payment went through but we couldn’t confirm it yet. No need to pay again — it’ll reconcile shortly.')
           }
         },
-        modal: {
-          ondismiss: () => setStatus('idle'),
-        },
+        modal: { ondismiss: () => setStatus('idle') },
       })
       rzp.open()
     } catch {
       setStatus('error')
-      setError('Couldn’t start the payment. Please try again.')
+      setError('Couldn’t start the payment. Please try again in a moment.')
     }
   }
 
   if (status === 'thanks') {
     return (
-      <p style={{ margin: 0, fontFamily: "'Fredoka',sans-serif", fontWeight: 600, fontSize: '15px', color: 'var(--ink)' }}>
-        Thank you for the coffee 🦊☕
+      <p role="status" className="m-0 font-display text-[15px] font-semibold text-ink">
+        Thank you for the coffee <span aria-hidden="true">🦊☕</span>
       </p>
     )
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-        {TIERS.map((amt) => (
-          <button
+    <div className="flex flex-col items-center gap-2.5">
+      <div role="group" aria-label="Tip amount" className="flex flex-wrap justify-center gap-2.5">
+        {TIERS.map(amt => (
+          <Button
             key={amt}
+            variant="moss"
             onClick={() => donate(amt)}
-            disabled={status === 'loading'}
-            style={S({
-              border: 'none',
-              cursor: status === 'loading' ? 'default' : 'pointer',
-              fontFamily: "'Fredoka',sans-serif",
-              fontWeight: 600,
-              fontSize: '14.5px',
-              color: '#fff',
-              background: 'linear-gradient(150deg,#7a8b5a,#5e7045)',
-              borderRadius: '13px',
-              padding: '10px 22px',
-              opacity: status === 'loading' ? 0.6 : 1,
-              boxShadow: '0 8px 18px -8px rgba(94,112,69,.5)',
-            })}
+            busy={status === 'loading'}
+            className="!rounded-[13px] !px-[22px] !py-2.5 !text-[14.5px]"
+            aria-label={`Tip ₹${amt}`}
           >
             ₹{amt}
-          </button>
+          </Button>
         ))}
       </div>
-      {error && (
-        <p style={{ margin: 0, fontSize: '12.5px', color: '#c05050', textAlign: 'center' }}>{error}</p>
-      )}
+      {error && <ErrorText className="justify-center text-center">{error}</ErrorText>}
     </div>
   )
 }

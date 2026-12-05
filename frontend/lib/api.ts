@@ -276,7 +276,9 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatExpiry(isoDate: string): string {
-  return new Date(isoDate).toLocaleString(undefined, {
+  // The backend sends naive UTC timestamps (no "Z"); browsers would read those as local time.
+  const hasZone = /[zZ]|[+-]\d\d:?\d\d$/.test(isoDate)
+  return new Date(hasZone ? isoDate : isoDate + 'Z').toLocaleString(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
   })

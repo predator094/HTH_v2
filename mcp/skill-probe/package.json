@@ -1,0 +1,24 @@
+{
+  "name": "h2h-skill-probe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test MCP server that serves one skill (SEP-2640) and logs which skill methods each client calls.",
+  "type": "module",
+  "bin": {
+    "h2h-skill-probe": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node selftest.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0"
+  }
+}

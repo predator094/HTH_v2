@@ -1,10 +1,10 @@
-// Thin client for the H2H share API (backend/src/routes/shares/handlers.py).
+// Thin client for the Myobu share API (backend/src/routes/shares/handlers.py).
 // Mirrors frontend/lib/api.ts and extension/lib/api.ts, but runs in Node and
-// turns every failure into an H2HError whose message a model can act on.
+// turns every failure into a MyobuError whose message a model can act on.
 
 import { randomInt } from 'node:crypto';
 
-export const API_BASE = (process.env.H2H_API_BASE || 'https://myobu.pred8ar.in').replace(/\/+$/, '');
+export const API_BASE = (process.env.MYOBU_API_BASE || 'https://myobu.pred8ar.in').replace(/\/+$/, '');
 
 // Unambiguous characters (no 0/O, 1/I/L), the same set the frontend and extension use.
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -25,10 +25,10 @@ export function toUtcIso(ts) {
   return /[zZ]|[+-]\d\d:?\d\d$/.test(ts) ? ts : `${ts}Z`;
 }
 
-export class H2HError extends Error {
+export class MyobuError extends Error {
   constructor(status, message, detail) {
     super(message);
-    this.name = 'H2HError';
+    this.name = 'MyobuError';
     this.status = status;
     this.detail = detail;
   }
@@ -52,11 +52,11 @@ function explain(status, detail) {
       return `Too many wrong passcodes; the share is locked${until ? ` until ${toUtcIso(until)}` : ' for a few minutes'}.`;
     }
     case 429:
-      return 'The H2H server rate limit was hit (for example 10 new shares per hour per IP). Wait and try again.';
+      return 'The Myobu server rate limit was hit (for example 10 new shares per hour per IP). Wait and try again.';
     case 507:
-      return 'H2H storage is full right now. Try again later or send fewer/smaller files.';
+      return 'Myobu storage is full right now. Try again later or send fewer/smaller files.';
     default:
-      return `H2H request failed (HTTP ${status}): ${raw}`;
+      return `Myobu request failed (HTTP ${status}): ${raw}`;
   }
 }
 
@@ -65,11 +65,11 @@ async function request(path, init = {}) {
   try {
     res = await fetch(`${API_BASE}${path}`, init);
   } catch (err) {
-    throw new H2HError(0, `Could not reach the H2H server at ${API_BASE}: ${err.cause?.code ?? err.message}`);
+    throw new MyobuError(0, `Could not reach the Myobu server at ${API_BASE}: ${err.cause?.code ?? err.message}`);
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new H2HError(res.status, explain(res.status, body.detail), body.detail);
+    throw new MyobuError(res.status, explain(res.status, body.detail), body.detail);
   }
   return res.status === 204 ? null : res.json();
 }
@@ -106,9 +106,9 @@ export async function createFilesShare(files, { expiresIn, passcode }) {
       try {
         res = await fetch(item.url, { method: 'PUT', headers: { 'Content-Type': files[i].mime }, body: files[i].bytes });
       } catch (err) {
-        throw new H2HError(0, `Upload of ${files[i].name} failed: ${err.cause?.code ?? err.message}`);
+        throw new MyobuError(0, `Upload of ${files[i].name} failed: ${err.cause?.code ?? err.message}`);
       }
-      if (!res.ok) throw new H2HError(res.status, `Upload of ${files[i].name} to storage failed (HTTP ${res.status}).`);
+      if (!res.ok) throw new MyobuError(res.status, `Upload of ${files[i].name} to storage failed (HTTP ${res.status}).`);
     }),
   );
 
@@ -139,9 +139,9 @@ export async function downloadFile(shareId, fileId, passcode) {
   try {
     res = await fetch(url);
   } catch (err) {
-    throw new H2HError(0, `Download failed: ${err.cause?.code ?? err.message}`);
+    throw new MyobuError(0, `Download failed: ${err.cause?.code ?? err.message}`);
   }
-  if (!res.ok) throw new H2HError(res.status, `Download from storage failed (HTTP ${res.status}).`);
+  if (!res.ok) throw new MyobuError(res.status, `Download from storage failed (HTTP ${res.status}).`);
   return Buffer.from(await res.arrayBuffer());
 }
 

@@ -1,10 +1,10 @@
 # Receiving a context bundle
 
-`h2h_load_context` returns the note, where each file was restored, and a
+`myobu_load_context` returns the note, where each file was restored, and a
 **PROBLEMS** list if anything was off.
 
 Files are restored under `<dest_dir>/files/<original path>`; the default
-dest_dir is `./h2h-received/<code>/`. They are **not** written over your
+dest_dir is `./myobu-received/<code>/`. They are **not** written over your
 working tree. If the user wants them in place, show what would be overwritten
 and ask before copying.
 
@@ -16,7 +16,7 @@ and ask before copying.
 - **missing from the share**: the manifest lists a file the share lacks.
   Continue with what is there and tell the user what is missing.
 - **not listed in the manifest**: extra files in the share were not downloaded.
-  Mention them; fetch them with `h2h_receive` only if the user asks.
+  Mention them; fetch them with `myobu_receive` only if the user asks.
 - **404 / not found**: wrong code, expired, or already deleted.
 - **401 / passcode**: the share has a separate passcode; ask the user for it.
 - **423 / locked**: too many wrong passcodes; wait until the time given.

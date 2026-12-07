@@ -1,4 +1,4 @@
-// In-memory stand-in for the H2H share API (backend/src/routes/shares/handlers.py)
+// In-memory stand-in for the Myobu share API (backend/src/routes/shares/handlers.py)
 // plus the presigned storage URLs, so the MCP server can be tested without
 // touching production. Behaviour copied from the backend: passcode = code,
 // 5 wrong passcodes lock for 300 s, one-time burns on text read or first
@@ -76,7 +76,7 @@ export async function startMockBackend() {
         if (!b.content || b.content.length > 100_000 || !(b.expires_in > 0)) return send(422, { detail: 'invalid' });
         const s = { id: id(12), token: id(12), type: 'text', content: b.content, passcode: b.passcode, oneTime: !!b.one_time, status: 'active', expires: Date.now() + Math.min(b.expires_in, 2_592_000) * 1000, files: [], fails: 0, lockedUntil: 0 };
         shares.set(s.id, s);
-        return send(201, { share_id: s.id, delete_token: s.token, url: `https://h2h.test/s/${s.id}`, expires_at: naiveUtc(s.expires) });
+        return send(201, { share_id: s.id, delete_token: s.token, url: `https://myobu.test/s/${s.id}`, expires_at: naiveUtc(s.expires) });
       }
 
       if (p === '/api/shares/init' && req.method === 'POST') {
@@ -105,13 +105,13 @@ export async function startMockBackend() {
           if (!ids.includes(f.file_id) || !blobs.has(f.key)) return send(422, { detail: 'files missing in storage' });
         }
         s.status = 'active';
-        return send(200, { share_id: s.id, url: `https://h2h.test/s/${s.id}`, expires_at: naiveUtc(s.expires) });
+        return send(200, { share_id: s.id, url: `https://myobu.test/s/${s.id}`, expires_at: naiveUtc(s.expires) });
       }
 
       if ((m = p.match(/^\/api\/shares\/by-passcode\/(.+)$/))) {
         const code = decodeURIComponent(m[1]);
         const s = [...shares.values()].find((x) => live(x) && x.passcode === code);
-        return s ? send(200, { share_id: s.id, share_url: `https://h2h.test/s/${s.id}` }) : send(404, { detail: 'Share not found' });
+        return s ? send(200, { share_id: s.id, share_url: `https://myobu.test/s/${s.id}` }) : send(404, { detail: 'Share not found' });
       }
 
       if ((m = p.match(/^\/api\/shares\/([^/]+)\/text$/))) {

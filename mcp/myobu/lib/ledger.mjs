@@ -1,12 +1,12 @@
 // Local record of shares sent from this machine. The backend returns a
 // delete_token only once, at creation; keeping it here lets a later session
-// list or delete what was sent. H2H_MCP_HOME overrides the folder (tests use it).
+// list or delete what was sent. MYOBU_MCP_HOME overrides the folder (tests use it).
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const dir = process.env.H2H_MCP_HOME || join(homedir(), '.h2h-mcp');
+const dir = process.env.MYOBU_MCP_HOME || join(homedir(), '.myobu-mcp');
 const file = join(dir, 'sent.json');
 
 function load() {

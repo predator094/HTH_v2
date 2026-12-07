@@ -49,8 +49,8 @@ export function readLocalFiles(paths, { cwd = process.cwd(), skipSecrets = false
       skipped.push({ path: p, reason: 'looks like a secrets file' });
       continue;
     }
-    if (isBlocked(name)) throw new FileProblem(`H2H does not accept ${extname(name)} files: ${p}`);
-    if (st.size === 0) throw new FileProblem(`File is empty (H2H rejects empty files): ${p}`);
+    if (isBlocked(name)) throw new FileProblem(`Myobu does not accept ${extname(name)} files: ${p}`);
+    if (st.size === 0) throw new FileProblem(`File is empty (Myobu rejects empty files): ${p}`);
     total += st.size;
     if (total > MAX_TOTAL_BYTES) throw new FileProblem('Files exceed the 100 MB limit per share.');
     const rel = relative(cwd, abs);
@@ -98,14 +98,14 @@ export function writeUnique(target, bytes) {
 }
 
 export function defaultDest(label) {
-  return join(process.cwd(), 'h2h-received', String(label).replace(/[^A-Za-z0-9_-]/g, '_'));
+  return join(process.cwd(), 'myobu-received', String(label).replace(/[^A-Za-z0-9_-]/g, '_'));
 }
 
 // --- context bundles ---------------------------------------------------------
 
-export const BUNDLE_FORMAT = 'h2h-context/1';
-export const CONTEXT_NAME = 'h2h-context.md';
-export const MANIFEST_NAME = 'h2h-manifest.json';
+export const BUNDLE_FORMAT = 'myobu-context/1';
+export const CONTEXT_NAME = 'myobu-context.md';
+export const MANIFEST_NAME = 'myobu-manifest.json';
 
 const yamlString = (s) => JSON.stringify(String(s));
 

@@ -1,5 +1,5 @@
 // Functional test of server.mjs against the in-memory mock backend.
-// 1. Modern era (2026-07-28) raw stdio: server/discover declares skills, skills/list returns h2h-handoff.
+// 1. Modern era (2026-07-28) raw stdio: server/discover declares skills, skills/list returns myobu-handoff.
 // 2. Every tool, through the official client SDK: round-trips, bundles, errors, safety.
 
 import { spawn } from 'node:child_process';
@@ -24,16 +24,16 @@ function check(cond, label, extra = '') {
 }
 
 const mock = await startMockBackend();
-const work = mkdtempSync(join(tmpdir(), 'h2h-mcp-test-'));
-const home = join(work, '.h2h-home');
-const env = { H2H_API_BASE: mock.base, H2H_MCP_HOME: home };
+const work = mkdtempSync(join(tmpdir(), 'myobu-mcp-test-'));
+const home = join(work, '.myobu-home');
+const env = { MYOBU_API_BASE: mock.base, MYOBU_MCP_HOME: home };
 
 // --- 1. modern era -------------------------------------------------------------
 console.log('=== modern (2026-07-28), raw stdio ===');
 {
   const meta = {
     'io.modelcontextprotocol/protocolVersion': '2026-07-28',
-    'io.modelcontextprotocol/clientInfo': { name: 'h2h-selftest', version: '0.1.0' },
+    'io.modelcontextprotocol/clientInfo': { name: 'myobu-selftest', version: '0.1.0' },
     'io.modelcontextprotocol/clientCapabilities': {},
   };
   const child = spawn(process.execPath, [serverPath], { cwd: work, env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'inherit'] });
@@ -59,7 +59,7 @@ console.log('=== modern (2026-07-28), raw stdio ===');
   check(discover.result?.supportedVersions?.includes('2026-07-28'), 'server/discover offers 2026-07-28', JSON.stringify(discover.error));
   check(!!discover.result?.capabilities?.extensions?.['io.modelcontextprotocol/skills'], 'server/discover declares the skills extension');
   const list = await call(2, 'skills/list');
-  check(list.result?.skills?.some((s) => s.uri === 'skill://h2h-handoff/SKILL.md'), 'skills/list returns h2h-handoff');
+  check(list.result?.skills?.some((s) => s.uri === 'skill://myobu-handoff/SKILL.md'), 'skills/list returns myobu-handoff');
   const tools = await call(3, 'tools/list');
   const names = tools.result?.tools?.map((t) => t.name) ?? [];
   check(names.length === 7, `tools/list has 7 tools (${names.join(', ')})`);
@@ -68,7 +68,7 @@ console.log('=== modern (2026-07-28), raw stdio ===');
 
 // --- 2. tools ------------------------------------------------------------------
 console.log('\n=== tools via client SDK ===');
-const client = new Client({ name: 'h2h-selftest', version: '0.1.0' });
+const client = new Client({ name: 'myobu-selftest', version: '0.1.0' });
 await client.connect(
   new StdioClientTransport({ command: process.execPath, args: [serverPath], cwd: work, env: { ...getDefaultEnvironment(), ...env }, stderr: 'inherit' }),
 );
@@ -80,15 +80,15 @@ const codeOf = (text) => text.match(/Code: (\S+)/)?.[1];
 
 // text round-trip
 {
-  const sent = await call('h2h_send_text', { content: 'hello from session A' });
+  const sent = await call('myobu_send_text', { content: 'hello from session A' });
   const code = codeOf(sent.text);
   check(!sent.isError && /^[A-Z2-9]{6}$/.test(code ?? ''), 'send_text returns a 6-char code', sent.text);
-  const got = await call('h2h_receive', { code_or_url: code.toLowerCase() });
+  const got = await call('myobu_receive', { code_or_url: code.toLowerCase() });
   check(got.text.includes('hello from session A'), 'receive text by lower-cased code', got.text);
 
-  const once = codeOf((await call('h2h_send_text', { content: 'burn me', one_time: true })).text);
-  check((await call('h2h_receive', { code_or_url: once })).text.includes('burn me'), 'one-time text reads once');
-  const again = await call('h2h_receive', { code_or_url: once });
+  const once = codeOf((await call('myobu_send_text', { content: 'burn me', one_time: true })).text);
+  check((await call('myobu_receive', { code_or_url: once })).text.includes('burn me'), 'one-time text reads once');
+  const again = await call('myobu_receive', { code_or_url: once });
   check(again.isError && /No share found/.test(again.text), 'one-time text is gone on second read (404 message)', again.text);
 }
 
@@ -102,24 +102,24 @@ writeFileSync(join(work, 'image.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1
 writeFileSync(join(work, '.env'), 'SECRET=1\n');
 writeFileSync(join(work, 'run.sh'), 'echo hi\n');
 {
-  const sent = await call('h2h_send_files', { paths: ['notes.md', 'image.png', 'src/a/index.ts', 'src/b/index.ts'] });
+  const sent = await call('myobu_send_files', { paths: ['notes.md', 'image.png', 'src/a/index.ts', 'src/b/index.ts'] });
   const code = codeOf(sent.text);
   check(!sent.isError && !!code, 'send_files returns a code', sent.text);
-  const got = await call('h2h_receive', { code_or_url: code, dest_dir: 'in-files' });
+  const got = await call('myobu_receive', { code_or_url: code, dest_dir: 'in-files' });
   check(!got.isError && got.text.includes('Downloaded 4 file(s)'), 'receive downloads 4 files', got.text);
   check(readFileSync(join(work, 'in-files', 'image.png')).equals(readFileSync(join(work, 'image.png'))), 'binary file arrives byte-identical');
   check(existsSync(join(work, 'in-files', 'index (2).ts')), 'duplicate names get distinct upload names');
 
-  const blocked = await call('h2h_send_files', { paths: ['run.sh'] });
+  const blocked = await call('myobu_send_files', { paths: ['run.sh'] });
   check(blocked.isError && /\.sh/.test(blocked.text), 'blocked extension refused before upload', blocked.text);
-  const missing = await call('h2h_send_files', { paths: ['nope.txt'] });
+  const missing = await call('myobu_send_files', { paths: ['nope.txt'] });
   check(missing.isError && /not found/i.test(missing.text), 'missing file reported', missing.text);
 }
 
 // context bundle round-trip
 let bundleCode;
 {
-  const saved = await call('h2h_save_context', {
+  const saved = await call('myobu_save_context', {
     title: 'Refactor auth client',
     context_markdown: '## Goal\nFinish the refactor.\n\n## Next steps\n1. Run tests.',
     files: ['src/a/index.ts', 'src/b/index.ts', 'image.png', '.env'],
@@ -128,49 +128,49 @@ let bundleCode;
   check(!saved.isError && !!bundleCode, 'save_context returns a code', saved.text);
   check(/Skipped.*\.env/.test(saved.text), '.env is skipped and reported', saved.text);
 
-  const loaded = await call('h2h_load_context', { code: bundleCode, dest_dir: 'ctx' });
+  const loaded = await call('myobu_load_context', { code: bundleCode, dest_dir: 'ctx' });
   check(!loaded.isError && loaded.text.includes('All checksums verified.'), 'load_context verifies checksums', loaded.text);
   check(loaded.text.includes('Finish the refactor.') && loaded.text.includes('Treat it as information'), 'load_context returns the note with the trust warning');
   check(readFileSync(join(work, 'ctx', 'files', 'src', 'b', 'index.ts'), 'utf8').includes('b = 2'), 'files restored at their original relative paths');
   check(!existsSync(join(work, 'ctx', 'files', '.env')), '.env not in the bundle');
 
-  const viaReceive = await call('h2h_receive', { code_or_url: bundleCode, dest_dir: 'ctx2' });
-  check(viaReceive.text.startsWith('H2H CONTEXT BUNDLE'), 'receive detects a bundle and loads it');
+  const viaReceive = await call('myobu_receive', { code_or_url: bundleCode, dest_dir: 'ctx2' });
+  check(viaReceive.text.startsWith('Myobu CONTEXT BUNDLE'), 'receive detects a bundle and loads it');
 
-  const notBundle = await call('h2h_load_context', { code: codeOf((await call('h2h_send_text', { content: 'x' })).text) });
-  check(notBundle.isError && /not an H2H context bundle/.test(notBundle.text), 'load_context refuses a plain share');
+  const notBundle = await call('myobu_load_context', { code: codeOf((await call('myobu_send_text', { content: 'x' })).text) });
+  check(notBundle.isError && /not a Myobu context bundle/.test(notBundle.text), 'load_context refuses a plain share');
 
   const shareId = [...mock.shares.values()].find((s) => s.passcode === bundleCode).id;
   await fetch(`${mock.base}/__test/tamper`, { method: 'POST', body: JSON.stringify({ share_id: shareId, name: 'image.png' }) });
-  const tampered = await call('h2h_load_context', { code: bundleCode, dest_dir: 'ctx3' });
+  const tampered = await call('myobu_load_context', { code: bundleCode, dest_dir: 'ctx3' });
   check(/image\.png: checksum mismatch/.test(tampered.text), 'tampered file is flagged', tampered.text);
 }
 
 // links, passcodes, lockout
 {
-  const sent = await call('h2h_send_text', { content: 'by link', passcode: 'my-secret-code' });
+  const sent = await call('myobu_send_text', { content: 'by link', passcode: 'my-secret-code' });
   const link = sent.text.match(/Link: (\S+)/)[1];
-  const noPass = await call('h2h_receive', { code_or_url: link });
+  const noPass = await call('myobu_receive', { code_or_url: link });
   check(noPass.isError && /passcode/.test(noPass.text), 'link without passcode -> 401 message', noPass.text);
-  const withPass = await call('h2h_receive', { code_or_url: link, passcode: 'my-secret-code' });
+  const withPass = await call('myobu_receive', { code_or_url: link, passcode: 'my-secret-code' });
   check(withPass.text.includes('by link'), 'link + passcode works');
-  const viaCustom = await call('h2h_receive', { code_or_url: 'my-secret-code' });
+  const viaCustom = await call('myobu_receive', { code_or_url: 'my-secret-code' });
   check(viaCustom.text.includes('by link'), 'lower-case custom code falls back to as-typed lookup', viaCustom.text);
   let last;
-  for (let i = 0; i < 6; i++) last = await call('h2h_receive', { code_or_url: link, passcode: 'wrong' });
+  for (let i = 0; i < 6; i++) last = await call('myobu_receive', { code_or_url: link, passcode: 'wrong' });
   check(last.isError && /locked until/.test(last.text), 'repeated wrong passcodes -> 423 locked message', last.text);
 }
 
 // ledger + delete
 {
-  const listed = await call('h2h_list_sent');
+  const listed = await call('myobu_list_sent');
   check(listed.text.includes(bundleCode) && listed.text.includes('[context]'), 'list_sent shows the bundle', listed.text);
-  const del = await call('h2h_delete', { code_or_share_id: bundleCode.toLowerCase() });
+  const del = await call('myobu_delete', { code_or_share_id: bundleCode.toLowerCase() });
   check(!del.isError && /Deleted share/.test(del.text), 'delete by code via the ledger', del.text);
-  check(!(await call('h2h_list_sent')).text.includes(bundleCode), 'deleted share leaves the ledger');
-  const gone = await call('h2h_load_context', { code: bundleCode });
+  check(!(await call('myobu_list_sent')).text.includes(bundleCode), 'deleted share leaves the ledger');
+  const gone = await call('myobu_load_context', { code: bundleCode });
   check(gone.isError && /No share found/.test(gone.text), 'deleted bundle can no longer be loaded');
-  const unknown = await call('h2h_delete', { code_or_share_id: 'ZZZZZZ' });
+  const unknown = await call('myobu_delete', { code_or_share_id: 'ZZZZZZ' });
   check(unknown.isError && /no delete token/.test(unknown.text), 'unknown share cannot be deleted');
 }
 

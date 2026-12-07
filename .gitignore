@@ -46,5 +46,3 @@ extension/node_modules/
 .DS_Store
 Thumbs.db
 
-# Myobu MCP downloads
-myobu-received/

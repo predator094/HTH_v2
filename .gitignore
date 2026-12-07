@@ -45,3 +45,6 @@ extension/node_modules/
 # OS
 .DS_Store
 Thumbs.db
+
+# H2H MCP downloads
+h2h-received/

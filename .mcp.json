@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "myobu": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp/myobu/server.mjs"
+      ],
+      "env": {}
+    }
+  }
+}

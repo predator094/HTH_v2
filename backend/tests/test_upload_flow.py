@@ -1,5 +1,7 @@
 """3-step upload flow: init → (mock PUT) → confirm."""
 
+from unittest.mock import patch
+
 
 def test_init_returns_presigned_urls(client):
     resp = client.post(
@@ -107,3 +109,39 @@ def test_text_share_single_step(client):
     assert "share_id" in data
     assert "delete_token" in data
     assert "/s/" in data["url"]
+
+
+def _init_one(client, size=2048):
+    return client.post(
+        "/api/shares/init",
+        json={
+            "type": "files",
+            "file_metadata": [{"name": "photo.jpg", "size": size, "mime": "image/jpeg"}],
+            "expires_in": 3600,
+            "one_time": False,
+        },
+    ).json()
+
+
+def test_init_signs_the_declared_size(client):
+    """The declared size goes into the presigned URL, so S3 refuses any other size."""
+    with patch("src.routes.shares.handlers.generate_upload_url", return_value="u") as gen:
+        _init_one(client, size=716800)
+    stored_key, mime, size, _expiry = gen.call_args.args
+    assert (mime, size) == ("image/jpeg", 716800)
+
+
+def test_confirm_checks_the_declared_size(client):
+    init = _init_one(client, size=2048)
+    with patch("src.routes.shares.handlers.verify_uploaded", return_value=True) as verify:
+        client.post(f"/api/shares/{init['share_id']}/confirm", json={"file_ids": [init["upload_urls"][0]["file_id"]]})
+    assert verify.call_args.args[1] == 2048
+
+
+def test_confirm_rejects_wrong_size_upload(client):
+    """verify_uploaded returns False for a size mismatch: the share must stay unconfirmed."""
+    init = _init_one(client)
+    with patch("src.routes.shares.handlers.verify_uploaded", return_value=False):
+        resp = client.post(f"/api/shares/{init['share_id']}/confirm", json={"file_ids": [init["upload_urls"][0]["file_id"]]})
+    assert resp.status_code == 422
+    assert client.get(f"/api/shares/{init['share_id']}").status_code == 404

@@ -122,7 +122,7 @@ async def init_upload(
         )
         db.add(file_row)
         db.flush()
-        url = generate_upload_url(stored_key, meta.mime, settings.upload_url_expiry)
+        url = generate_upload_url(stored_key, meta.mime, meta.size, settings.upload_url_expiry)
         upload_urls.append(
             UploadUrlItem(file_id=file_row.id, url=url, expires_in=settings.upload_url_expiry)
         )
@@ -189,12 +189,15 @@ async def confirm_upload(
             .filter(File.id == file_id, File.share_id == share_id, File.upload_confirmed == False)  # noqa: E712
             .first()
         )
-        if f and verify_uploaded(f.stored_key):
+        if f and verify_uploaded(f.stored_key, f.size_bytes):
             f.upload_confirmed = True
             confirmed_any = True
 
     if not confirmed_any:
-        raise HTTPException(status_code=422, detail="No files could be verified in storage")
+        raise HTTPException(
+            status_code=422,
+            detail="No files could be verified in storage (missing, or not the size declared at init)",
+        )
 
     all_files = db.query(File).filter(File.share_id == share_id).all()
     if all(f.upload_confirmed for f in all_files):

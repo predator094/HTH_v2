@@ -14,7 +14,10 @@ def _client():
         aws_access_key_id=settings.r2_access_key_id,
         aws_secret_access_key=settings.r2_secret_access_key,
         region_name=settings.storage_region,
-        config=Config(signature_version="s3v4"),
+        # Virtual-hosted URLs (https://<bucket>.s3.<region>.amazonaws.com/<key>): the host names only
+        # our bucket, so clients that allowlist domains (e.g. claude.ai) can allow it without allowing
+        # every bucket in the region. Needs a bucket name without dots (TLS covers one label only).
+        config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
     )
 
 
